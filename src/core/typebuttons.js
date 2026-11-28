@@ -7,6 +7,9 @@ const SPRITE = 'https://cdn2.fallensword.com/ui/misc/backpack_tabs2.png';
 const ICON_TYPES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16];
 const TYPE_X = (t) => -20 * (t > 11 ? t - 1 : t); // the icons are in the sprite in this order: type 11 has none
 
+// one type's icon, as the style of an 18px square element (a type in ICON_TYPES)
+export const typeIconStyle = (t) => 'background:url(' + SPRITE + ') ' + TYPE_X(t) + 'px 0 no-repeat';
+
 // the styles, under the given selector (the buttons have data-t: the type, or '' for all)
 export const typeButtonsCss = (s) =>
   s + ' .gsTypes{display:flex;flex-wrap:wrap;gap:5px;}' +
