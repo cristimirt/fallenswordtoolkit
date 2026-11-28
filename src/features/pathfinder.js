@@ -1,3 +1,4 @@
+import { wikiUrl } from '../core/links.js';
 import { loadMapData, mapDataUrl, PF_SITE } from '../core/mapdata.js';
 import { loadSettings, recall, remember } from '../core/settings.js';
 import { esc } from '../core/util.js';
@@ -59,7 +60,6 @@ export function initPathfinder() {
   }
 
   // ---- wiki pages: a small "W" beside every zone of the way (a zone's page has its name)
-  const wikiUrl = (name) => 'https://wiki.fallensword.com/index.php/' + encodeURIComponent(name.replace(/ /g, '_')).replace(/%28/g, '(').replace(/%29/g, ')').replace(/%2C/g, ',').replace(/%27/g, "'");
   const wikiLink = (name) => '<a class="pfWiki" href="' + esc(wikiUrl(name)) + '" target="_blank" rel="noopener" title="Wiki page of ' + esc(name) + '">W</a>';
   // the website opens on the area you are in (#area=name)
   const siteUrl = () => { const name = (pf.here && pf.here.name) || pf.hereName; return PF_SITE + (name ? '#area=' + encodeURIComponent(name) : ''); };

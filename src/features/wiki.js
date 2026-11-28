@@ -1,3 +1,4 @@
+import { wikiUrl } from '../core/links.js';
 import { loadSettings } from '../core/settings.js';
 
 // ---------------------------------------------------------------- wiki button (world page)
@@ -5,11 +6,9 @@ import { loadSettings } from '../core/settings.js';
 // moment after the page loads), or next to the area name when there are none. It opens the wiki page of the map you are on now.
 export function initWikiButton() {
   if (!loadSettings().wikiBtn) return;
-  const WIKI = 'https://wiki.fallensword.com/index.php/';
   const mapName = () => {
     try { return (window.GameData.realm().name || '').trim(); } catch (e) { return ''; }
   };
-  const wikiUrl = (name) => WIKI + encodeURIComponent(name.replace(/ /g, '_')).replace(/%28/g, '(').replace(/%29/g, ')').replace(/%2C/g, ',').replace(/%27/g, "'");
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.id = 'fsbWikiBtn';

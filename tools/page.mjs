@@ -11,6 +11,11 @@ const SECTIONS = [
     'Search as you type, and filters for level, set, rarity, craft, hell forge, guild tagged and more.',
     'Item counts on the type icons, locked items, and a backpack pop-up from the top bar.',
   ]],
+  ['Loadout Builder', [
+    'Suggests complete loadouts from all the items in the game or your guild’s tagged ones.',
+    'Choose levels, qualities, the stats or enhancements that matter and whether to prefer complete sets; exclude items or sets and regenerate, count items fully hell forged and perfect crafted, save, export and import loadouts, see any item’s details and where to get it, and compare them with each other or with your equipped gear.',
+    'Build or change a loadout yourself in the Customizer: search items for each slot and see what each one would add.',
+  ]],
   ['Break down', [
     'A break down button next to world loot, and an optional automatic break down with a log.',
   ]],

@@ -1,3 +1,4 @@
+import { guideUrl, wikiUrl } from '../core/links.js';
 import { loadSettings, recall, remember } from '../core/settings.js';
 import { toggleHtml, useToggleStyle } from '../core/toggle.js';
 import { $, esc } from '../core/util.js';
@@ -117,9 +118,6 @@ export function initSkillGuide() {
   const st = { q: recall('sgQ') || '', type: recall('sgType') || '', learn: recall('sgLearn') || '', pot: recall('sgPot') || '', comp: recall('sgComp') || '', src: recall('sgSrc') || '', sort: recall('sgSort') || 'name', lvl: num(recall('sgLvl')), clvl: num(recall('sgCLvl')) };
   const open = new Set();
   const simBy = new Map(); // skill id -> the level simulated for that skill alone (the Simulate button next to a potion)
-  const WIKI = 'https://wiki.fallensword.com/index.php/';
-  const wikiUrl = (name) => WIKI + encodeURIComponent(name.replace(/ /g, '_')).replace(/%28/g, '(').replace(/%29/g, ')').replace(/%2C/g, ',').replace(/%27/g, "'");
-  const guideUrl = (id) => 'https://guide.fallensword.com/index.php?cmd=items&subcmd=view&item_id=' + id;
   const lk = (href, label, title) => '<a class="sgLk" href="' + esc(href) + '" target="_blank" rel="noopener" title="' + esc(title) + '">' + label + '</a>';
   const sw = (id, on, label) => '<label class="sgSw">' + toggleHtml('id="' + id + '"', on) + label + '</label>';
   const opts = (list, cur) => list.map((o) => '<option value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
@@ -200,7 +198,7 @@ export function initSkillGuide() {
     const srcs = joinYears(ss.filter((x) => x[0] === 'chest').map(sourceText)).concat(ss.filter((x) => x[0] !== 'chest').map(sourceText));
     const b = s.pp ? bonus(s.pp, p.lvl) : '';
     return '<div class="sgPot">' + (p.id ? '<img' + tip + ' src="' + CDN + 'items/' + p.id + '.gif" alt="" loading="lazy">' : '<span class="sgNoIc"></span>') +
-      '<div class="sgPotT"><a' + tip + ' style="color:' + (LIGHT[p.rar] || '#3b2a14') + '">' + esc(p.name) + '</a>' + lk(wikiUrl(p.name), 'Wiki', 'Wiki page of ' + p.name) + (p.id ? lk(guideUrl(p.id), 'Guide', 'Guide page of ' + p.name) : '') + '<small>' + (srcs.length ? esc(srcs.join(' · ')) : 'Source not known') + '</small></div>' +
+      '<div class="sgPotT"><a' + tip + ' style="color:' + (LIGHT[p.rar] || '#3b2a14') + '">' + esc(p.name) + '</a>' + lk(wikiUrl(p.name), 'Wiki', 'Wiki page of ' + p.name) + (p.id ? lk(guideUrl('item', p.id), 'Guide', 'Guide page of ' + p.name) : '') + '<small>' + (srcs.length ? esc(srcs.join(' · ')) : 'Source not known') + '</small></div>' +
       '<div class="sgPotL"><b>Level ' + p.lvl + '</b> <button type="button" class="sgLk sgSim' + (simBy.get(s.id) === p.lvl ? ' on' : '') + '" data-id="' + s.id + '" data-lvl="' + p.lvl + '" title="Simulate this skill at level ' + p.lvl + '">Simulate</button>' + (b ? ' <span class="sgSimv">' + esc(b) + '</span>' : '') + '<small>' + p.min + ' min</small></div></div>';
   }).join('');
   // what the skill tree of the game shows for a skill that can be learned
