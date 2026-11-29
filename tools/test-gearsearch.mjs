@@ -8,7 +8,7 @@ const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 const pick = (list) => list[int(0, list.length - 1)];
 const ENH = ['Master Crafter', 'Master Blacksmith', 'Master Inventor', 'Dodge'];
 const enhList = (chance, steps) => ENH.filter(() => rnd() < chance).map((n) => [n, 5 * int(1, steps)]);
-const statList = (top) => [int(0, top), int(0, top), int(0, top), int(0, top), 0, 0, 0, 0, 0];
+const statList = (top) => [int(0, top), int(0, top), int(0, top), int(0, top), int(0, top), 0, 0, 0, 0];
 
 function game() {
   const items = [];
@@ -16,7 +16,7 @@ function game() {
   let id = 0;
   const add = (slot, set) => {
     id += 1;
-    items.push({ id, n: 'item ' + id, q: pick(['Common', 'Rare', 'Epic']), t: SLOTS[slot], l: int(1, 100), s: statList(40), e: enhList(.35, 12), set });
+    items.push({ id, n: 'item ' + id, q: pick(['Common', 'Rare', 'Epic']), t: SLOTS[slot], l: int(1, 100), s: statList(40), e: enhList(.35, 12), set, up: [statList(30).slice(0, 6), statList(30).slice(0, 6)] });
   };
   const busy = int(4, 9); // slots that have anything
   for (let slot = 0; slot < busy; slot += 1) for (let i = int(0, 8) ? int(1, 2) : 0; i > 0; i -= 1) add(slot, 0);
@@ -26,6 +26,21 @@ function game() {
     sets[set] = { n: 'set ' + set, s: statList(60), e: enhList(.4, 14) };
   }
   return prepareData(items, sets);
+}
+
+// bonuses of every kind: some enhancements partly or wholly filled by the guild, some limits raised, percentages on the stats
+function bonus() {
+  const five = (f) => [f(), f(), f(), f(), f()];
+  const enh = {};
+  const caps = {};
+  ENH.forEach((n) => { if (rnd() < .4) enh[n] = 5 * int(1, 26); if (rnd() < .2) caps[n] = 100 + 5 * int(1, 6); });
+  const some = (chance, top) => (rnd() < chance ? five(() => (rnd() < .5 ? int(1, top) : 0)) : five(() => 0));
+  const piece = {};
+  SLOTS.forEach((type) => { if (rnd() < .15) piece[type] = int(1, 1500); });
+  // in a fight, stats move to one another (sometimes more of one than there is) or are added on top
+  const other = (from) => (from + int(1, 4)) % 5;
+  const list = (chance, most, top) => (rnd() < chance ? Array.from({ length: int(1, most) }, () => { const from = int(0, 4); return [from, other(from), int(1, top)]; }) : []);
+  return { add: five(() => int(0, 60)), item: [rnd() < .5 ? int(1, 900) : 0, rnd() < .5 ? int(1, 900) : 0], piece, sets: some(.5, 4000), allSet: some(.4, 6000), close: some(.4, 6000), moves: list(.4, 4, 6000), gains: list(.3, 2, 5000), chi: rnd() < .3 ? int(1, 5000) : 0, stages: [0, 1, 2, 3].map(() => five(() => (rnd() < .4 ? int(1, 100) : 0))), enh, caps };
 }
 
 function everyBuild(data, opts) {
@@ -80,6 +95,7 @@ for (let g = 1; g <= games; g += 1) {
   if (rnd() < .3) { opts.minLevel = int(1, 30); opts.maxLevel = int(60, 100); }
   if (rnd() < .3) opts.excludedItems = new Set(data.items.filter(() => rnd() < .1).map((it) => it.id));
   if (rnd() < .2) opts.excludedSets = new Set([1]);
+  if (rnd() < .5) opts.boost = bonus();
   const all = everyBuild(data, opts);
   if (!all) continue;
   checked += 1;

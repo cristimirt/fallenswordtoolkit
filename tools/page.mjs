@@ -14,6 +14,7 @@ const SECTIONS = [
   ['Loadout Builder', [
     'Suggests complete loadouts from all the items in the game or your guild’s tagged ones.',
     'Choose levels, qualities, the stats or enhancements that matter and whether to prefer complete sets; exclude items or sets and regenerate, count items fully hell forged and perfect crafted, save, export and import loadouts, see any item’s details and where to get it, and compare them with each other or with your equipped gear.',
+    'Add your base stats and your guild’s structures, relics and achievements to the totals, and any buffs from a searchable list (base-stat, gear, set and combat buffs are counted; each added buff says whether it is).',
     'Build or change a loadout yourself in the Customizer: search items for each slot and see what each one would add.',
   ]],
   ['Break down', [
