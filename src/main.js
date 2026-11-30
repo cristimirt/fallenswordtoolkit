@@ -6,7 +6,7 @@ import { $ } from './core/util.js';
 import { initActionList } from './features/actionlist.js';
 import { installAutobreak } from './features/autobreak.js';
 import { installBackpack } from './features/backpack.js';
-import { initBackpackPopup } from './features/bagpopup.js';
+import { initBackpackWindow } from './features/bagwindow.js';
 import { initFootprints } from './features/footprints.js';
 import { initTipCache } from './core/tipcache.js';
 import { initNotifications } from './features/notifications.js';
@@ -35,7 +35,7 @@ export default function start(ctx) {
   initActionList();
   initBuffMarket();
   initAuctionHouse();
-  initBackpackPopup();
+  initBackpackWindow();
   initSidebarWidgets();
   useGameTips();
   initWikiButton();

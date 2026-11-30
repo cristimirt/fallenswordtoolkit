@@ -22,10 +22,10 @@ export function ensureSearchStyle() {
         '.bpBuffList::-webkit-scrollbar-thumb:hover{background:#6b5230;}' +
         '.bpBuffList li{padding:2px 6px;cursor:pointer;color:#3b2a14;}' +
         '.bpBuffList li.bpBuffActive{background:#d9b774;}' +
-        '#backpack-multi-options .bpBuffBox input{width:120px;height:18px;box-sizing:border-box;padding:0 6px;border:1px solid #6b5230;border-radius:4px;' +
+        '#backpack-multi-options .bpBuffBox input,.fsbBagMulti .bpBuffBox input{width:120px;height:18px;box-sizing:border-box;padding:0 6px;border:1px solid #6b5230;border-radius:4px;' +
         'background:#e8c88e;color:#3b2a14;font:bold 11px Arial,sans-serif;}' +
-        '#backpack-multi-options .bpBuffBox input::placeholder{color:#7a6a50;}' +
-        '#backpack-multi-options .bpBuffList{font:bold 11px Arial,sans-serif;}' +
+        '#backpack-multi-options .bpBuffBox input::placeholder,.fsbBagMulti .bpBuffBox input::placeholder{color:#7a6a50;}' +
+        '#backpack-multi-options .bpBuffList,.fsbBagMulti .bpBuffList{font:bold 11px Arial,sans-serif;}' +
         '.bpBuffList li.bpBuffCur{font-weight:bold;}' +
         '.bpBuffList li.bpBuffNone{cursor:default;color:#7a6a50;}' +
         // the Auction House filters: the look of the backpack's dropdowns (orange paper, bold dark brown text, dark border with a glow)

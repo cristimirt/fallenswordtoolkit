@@ -9,7 +9,8 @@ const COUNTER_CODE = 'fst';
 const SECTIONS = [
   ['Backpack', [
     'Search as you type, and filters for level, set, rarity, craft, hell forge, guild tagged and more.',
-    'Item counts on the type icons, locked items, and a backpack pop-up from the top bar.',
+    'Item counts on the type icons and locked items.',
+    'The bag icon of the top bar opens your backpack and components in a window on any game page, with the same filters, locks and settings; on your profile it scrolls to the backpack.',
   ]],
   ['Loadout Builder', [
     'Suggests complete loadouts from all the items in the game or your guild’s tagged ones.',
