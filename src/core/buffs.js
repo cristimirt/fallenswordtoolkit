@@ -9,11 +9,11 @@ import { $, esc } from './util.js';
 const KEY = 'loyaltySkills';
 const CDN = 'https://cdn2.fallensword.com/';
 const snorm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
-let skills = null; // snorm(name) -> [id, description text]
+let skills = null; // snorm(name) -> [id, description text, name]
 
 export async function loadSkills() {
   if (!skills) {
-    try { const o = JSON.parse(recall(KEY) || 'null'); if (o && Date.now() - o.at <= MAX_AGE && o.s) skills = o.s; } catch (e) { /* none */ }
+    try { const o = JSON.parse(recall(KEY) || 'null'); if (o && Date.now() - o.at <= MAX_AGE && o.s && Object.values(o.s).every((x) => x[2])) skills = o.s; } catch (e) { /* none */ }
   }
   if (skills) return;
   const t = await new Promise((resolve) => { $.ajax({ url: withFst('/index.php'), data: { cmd: 'skills', subcmd: 'guide' }, dataType: 'text', success: resolve, error: () => resolve(null) }); });
@@ -24,12 +24,16 @@ export async function loadSkills() {
     const td = r.querySelectorAll(':scope > td');
     const im = td[0] && td[0].querySelector('img');
     const id = im && /skills\/(\d+)\./.exec(im.getAttribute('src') || '');
-    if (td.length >= 3 && id) s[snorm(td[1].textContent)] = [+id[1], td[2].textContent.replace(/\s+/g, ' ').trim()];
+    if (td.length >= 3 && id) s[snorm(td[1].textContent)] = [+id[1], td[2].textContent.replace(/\s+/g, ' ').trim(), td[1].textContent.trim()];
   });
   if (!Object.keys(s).length) return;
   skills = s;
   remember(KEY, JSON.stringify({ at: Date.now(), s }));
 }
+
+// every skill of the game, by name, once loadSkills() has them (none when they could not be read)
+export const skillList = () => Object.values(skills || {}).map(([id, desc, name]) => ({ id, name, desc })).sort((a, b) => a.name.localeCompare(b.name));
+export const skillIcon = (id) => CDN + 'skills/' + id + '.png';
 
 // the description of a skill with its per point value worked out for the level: "+0.2% per point increase ..." at 100 -> "+20% per point increase ..."
 // (the figure is replaced, in green); a description without a plain per point value is shown as it is

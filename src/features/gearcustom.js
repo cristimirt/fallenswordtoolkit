@@ -1,4 +1,4 @@
-import { CAP, SLOTS, evaluate } from '../core/gearsearch.js';
+import { SLOTS, capOf, evaluate } from '../core/gearsearch.js';
 import { RARITIES } from '../core/items.js';
 import { NAME_MAX } from '../core/loadoutfile.js';
 import { recall, remember } from '../core/settings.js';
@@ -171,8 +171,8 @@ export function createCustomizer(g) {
     if (!filled()) return '<div class="gbNote">Click an empty slot to search for an item, or start from a loadout above.</div>';
     const stats = STAT_LABELS.map((label, i) => (b.stats[i] || i < 4 ? '<span class="gbChip">' + label + ' <b>' + num(b.stats[i]) + '</b></span>' : '')).join('');
     const enh = Object.keys(b.enh).sort((x, y) => b.enh[y] - b.enh[x] || x.localeCompare(y))
-      .map((n) => g.enhChip(n, b.enh[n] + '%' + (b.enh[n] > CAP ? ' <span class="waste">(' + (b.enh[n] - CAP) + '% wasted)</span>' : ''), 'gbChip')).join('');
-    return '<div>' + stats + '</div>' + (enh ? '<div class="gbSect">Enhancements <span class="gbW">(only ' + CAP + '% of each counts)</span></div><div>' + enh + '</div>' : '') +
+      .map((n) => g.enhChip(n, b.enh[n] + '%' + (b.waste[n] ? ' <span class="waste">(' + b.waste[n] + '% wasted)</span>' : ''), 'gbChip')).join('');
+    return '<div>' + stats + '</div>' + (enh ? '<div class="gbSect">Enhancements <span class="gbW">(each counts up to its limit, mostly 100%)</span></div><div>' + enh + '</div>' : '') +
       '<div class="gbSect">Items' + (b.sets.length ? ' <span class="gbW">(' + b.sets.length + (b.sets.length === 1 ? ' complete set, ' : ' complete sets, ') + b.setSlots + ' of 9 slots)</span>' : '') + '</div>' +
       g.itemBoxes(b, () => '', () => '') + startedSets();
   }
@@ -194,7 +194,7 @@ export function createCustomizer(g) {
     return '<div class="gbCard gbCust">' +
       '<div class="gbCRow"><span>Start from:</span><button type="button" class="gbBtn" data-act="cNew">An empty loadout</button><button type="button" class="gbBtn" data-act="cWorn"' + (loading ? ' disabled' : '') + '>' + (loading ? 'Loading...' : 'My equipped gear') + '</button>' +
       (saved.length ? '<select data-cload aria-label="Start from a saved loadout">' + options('A saved loadout...') + '</select>' : '') + g.upgradedSwitch() + '</div>' +
-      question() +
+      g.bonusHtml() + question() +
       '<div class="gbCRow"><input type="text" class="gbName" data-cname maxlength="' + NAME_MAX + '" placeholder="' + attr(suggested()) + '" value="' + attr(draft.name) + '" aria-label="Name of the loadout">' +
       '<button type="button" class="gbBtn go" data-act="cSave"' + (filled() ? '' : ' disabled') + '>Save Loadout</button>' +
       (note ? '<span class="gbDone" role="status">' + esc(note) + '</span>' : dirty() ? '<span class="gbDirty">Changes not saved</span>' : '') + '</div>' +
@@ -304,12 +304,13 @@ export function createCustomizer(g) {
     let html = STAT_LABELS.map((x, i) => part(after.stats[i] - before.stats[i], ' ' + x)).join('');
     const full = [];
     Object.keys(after.enh).forEach((n) => {
-      const d = Math.min(CAP, after.enh[n]) - Math.min(CAP, before.enh[n] || 0);
+      const cap = capOf(g.viewOpts().boost, n);
+      const d = Math.min(cap, after.enh[n]) - Math.min(cap, before.enh[n] || 0);
       if (d) html += part(d, '% ' + esc(n)); else if (after.enh[n] !== (before.enh[n] || 0)) full.push(n);
     });
     const done = after.sets.filter((s) => !before.sets.some((x) => x.id === s.id));
     return '<div class="gbGain">Your loadout gains: ' + (html || '<span class="gbW">nothing</span>') +
-      (full.length ? '<div class="gbW">Already at ' + CAP + '%: ' + esc(full.join(', ')) + '</div>' : '') +
+      (full.length ? '<div class="gbW">Already at the limit: ' + esc(full.join(', ')) + '</div>' : '') +
       (done.length ? '<div class="gbDone">Completes ' + esc(done.map((s) => s.n).join(', ')) + '</div>' : '') + '</div>';
   }
 

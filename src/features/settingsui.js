@@ -39,7 +39,17 @@ const SET_UI_CSS =
   'user-select:none;-webkit-user-select:none;font:bold 11px Arial,sans-serif;color:#3a2a12;background:#e6d6ab;border:2px solid #8a6a3a;border-radius:4px;}' +
   '.bpChoice:hover{background:#f0e3bf;}.bpChoice.bp-on{background:#c8dc86;border-color:#4f6f12;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
   '.bpChip:hover{background:#f0e3bf;}.bpChip.bpDragging{opacity:.4;}' +
-  '';
+  // the quick settings window
+  '.bpSettingsDlg .ui-dialog-titlebar{cursor:move;position:relative;}' +
+  '#bpSetBody{max-height:calc(100vh - 220px);overflow-y:auto;padding-right:6px;}' +
+  '#bpSetBody::-webkit-scrollbar{width:12px}#bpSetBody::-webkit-scrollbar-track{background:#0f0d09;border-left:1px solid #2b2417}' +
+  '#bpSetBody::-webkit-scrollbar-thumb{background:#6b5a33;border-radius:6px;border:3px solid #0f0d09}#bpSetBody::-webkit-scrollbar-thumb:hover{background:#8d7646}' +
+  '#bpSettingsWin{text-align:left;}' +
+  'html.bpNoScroll,html.bpNoScroll body{overflow:hidden !important;}' +
+  '.bpSettingsDlg .ui-dialog-titlebar-close{display:none !important;}' +
+  '.bpSetX{position:absolute;top:2px;right:6px;width:28px;height:28px;padding:0;border:1px solid transparent;border-radius:6px;' +
+  'background:transparent;color:#f3e3b8;font-size:26px;font-weight:bold;line-height:1;cursor:pointer;opacity:1;}' +
+  '.bpSetX:hover{background:rgba(224,178,82,.25);border-color:#e0b252;color:#fff;}';
 
 export function ensureSetCss() {
   if (!$('#bpSetCss').length) $('head').append('<style id="bpSetCss">' + SET_UI_CSS + '</style>');
@@ -61,7 +71,7 @@ const choiceHtml = (group, values, cur, unit) =>
   '<div>' + values.map((n) => '<span class="bpChoice' + (n === cur ? ' bp-on' : '') + '" data-g="' + group + '" data-v="' + n + '" role="button" tabindex="0">' + n + unit + '</span>').join('') + '</div>';
 
 const choiceVal = (group, fallback) => {
-  const n = parseInt($('.bpChoice[data-g="' + group + '"].bp-on').attr('data-v'), 10);
+  const n = parseInt(inForm('.bpChoice[data-g="' + group + '"].bp-on').attr('data-v'), 10);
   return isNaN(n) ? fallback : n;
 };
 
@@ -70,9 +80,15 @@ const chipsHtml = (inZone) =>
     .map((f) => '<span class="bpChip" draggable="true" data-f="' + f[0] + '" title="Drag to the other area (or click to move it)">' + f[1] + '</span>')
     .join('');
 
+// On the preferences page both forms can be there at once, with the same ids: each is only read and drawn inside its own.
+const TAB = '#fstSettings';
+const QUICK = '#bpSetBody';
+let formRoot = TAB; // the form being used: the FST tab, or the quick settings while they are open
+const inForm = (selector) => $(formRoot).find(selector);
+
 export function renderZones() {
-  $('#bpZoneAlways').html(chipsHtml(true));
-  $('#bpZoneAdv').html(chipsHtml(false));
+  inForm('#bpZoneAlways').html(chipsHtml(true));
+  inForm('#bpZoneAdv').html(chipsHtml(false));
 }
 
 function moveChip(key, toAlways) {
@@ -117,7 +133,7 @@ export const part = {
     sw('fstNotifStyle', v.notifStyle, 'Restyled notifications', 'The &quot;new logs&quot; and &quot;new Guild Chat messages&quot; notices in the menu get a softer look that matches the rest of the page, instead of the game&#39;s black box with a light border. Applied from the next page load.') +
     sw('fstTipCache', v.tipCache, 'Remember item tooltips for 10 seconds', 'Hovering an item again within 10 seconds shows the tooltip it had a moment ago, without asking the game again. A craft or upgrade shows up after those 10 seconds. Applied from the next page load.') +
     sw('fstBlueprints', v.blueprintList, 'All blueprints', 'On the Inventing page, every blueprint of every folder in one list: search by name or ingredient, filter, sort, see what you have of each ingredient, invent and move blueprints. The game&#39;s folder view is one click away. Applied from the next page load.') +
-    sw('fstGearBuilder', v.gearBuilder, 'Loadout Builder', 'A Loadout Builder link in the Inventory header of your profile. It suggests complete loadouts from all the items in the game, or from your guild&#39;s tagged ones, ranked by the stats or enhancements you choose, with or without preferring complete sets, saves the ones you want to keep (the game&#39;s Combat Sets are not changed), exports and imports them, shows an item&#39;s details, where to get it and its guide and wiki links (the i button next to it), and compares them with each other or with what you have equipped. Its Customizer tab lets you build or change a loadout yourself, with a search for each slot. Applied from the next page load.') +
+    sw('fstGearBuilder', v.gearBuilder, 'Loadout Builder', 'A Loadout Builder link in the Inventory header of your profile. It suggests complete loadouts from all the items in the game, or from your guild&#39;s tagged ones, ranked by the stats or enhancements you choose, with or without preferring complete sets, saves the ones you want to keep (the game&#39;s Combat Sets are not changed), exports and imports them, shows an item&#39;s details, where to get it and its guide and wiki links (the i button next to it), and compares them with each other or with what you have equipped. Its totals can include your base stats and your guild&#39;s structures, relics and achievements, and you can add any buff to it (counted so far: those that raise your base stats, Epic Craft and Epic Forge, those for a single piece, those that depend on your sets or item levels, and those that only act in a fight; each added buff says whether it is counted). Its Customizer tab lets you build or change a loadout yourself, with a search for each slot. Applied from the next page load.') +
     sw('fstSkillGuide', v.skillGuide, 'Improved Skills Guide', 'The Skill Guide page (Character > Skills > View Skill Guide) lists every skill with its type, whether it can be learned, the potions that have it (with level, duration and where they come from), whether it can be in a composed potion and from which composing level, with filters and a box to simulate the bonus at a skill level. The potion data comes from the wiki and was collected on 2026-11-20. Applied from the next page load.') +
     sw('fstArenaShop', v.arenaShop, 'Buy several items in the Arena Token Shop', 'The Arena Token Shop shows the name of every item under it, and a click asks how many to buy. They are then bought in the background, and it says how many were bought, or why not.') +
     sw('fstComposeGold', v.composeGold, 'Withdraw gold for composed potions', 'When a composed potion cannot be started or instantly finished because you do not have enough gold, you are offered to withdraw what is missing from the bank and do it. The Composing page also gets an Automatic Bank Withdrawal switch, which does that before the request is sent. Applied from the next page load.') +
@@ -142,25 +158,25 @@ export const part = {
 };
 
 // what the forms hold (a piece that is not on the screen is not read)
-const chk = (id, was) => { const $e = $('#' + id); return $e.length ? $e.prop('checked') : was; };
+const chk = (id, was) => { const $e = inForm('#' + id); return $e.length ? $e.prop('checked') : was; };
 
 export const readBackpack = () => ({
-  typeStyle: $('#bpSetType').prop('checked') ? 'new' : 'old',
+  typeStyle: inForm('#bpSetType').prop('checked') ? 'new' : 'old',
   always: FILTERS.map((f) => f[0]).filter((k) => draftAlways.has(k)),
   perPage: choiceVal('perPage', DEFAULT_SETTINGS.perPage),
   size: choiceVal('size', DEFAULT_SETTINGS.size),
-  empty: $('#bpSetEmpty').prop('checked'),
-  modernPager: $('#bpSetModernPager').prop('checked'),
-  lockUse: $('#bpSetLockUse').prop('checked'),
-  lockExtract: $('#bpSetLockExtract').prop('checked'),
+  empty: inForm('#bpSetEmpty').prop('checked'),
+  modernPager: inForm('#bpSetModernPager').prop('checked'),
+  lockUse: inForm('#bpSetLockUse').prop('checked'),
+  lockExtract: inForm('#bpSetLockExtract').prop('checked'),
 });
 
 const readOthers = (was) => ({
   autoBreak: chk('bpSetAutoBreak', was.autoBreak),
   autoBreakDry: chk('bpSetAutoBreakDry', was.autoBreakDry),
-  autoBreakRar: $('#bpSetAutoBreak').length ? $('.bpAbRar:checked').map(function () { return parseInt($(this).attr('data-r'), 10); }).get() : was.autoBreakRar,
-  autoBreakMin: $('#bpSetAbMin').length ? lvlOrNull($('#bpSetAbMin').val()) : was.autoBreakMin,
-  autoBreakMax: $('#bpSetAbMax').length ? lvlOrNull($('#bpSetAbMax').val()) : was.autoBreakMax,
+  autoBreakRar: inForm('#bpSetAutoBreak').length ? inForm('.bpAbRar:checked').map(function () { return parseInt($(this).attr('data-r'), 10); }).get() : was.autoBreakRar,
+  autoBreakMin: inForm('#bpSetAbMin').length ? lvlOrNull(inForm('#bpSetAbMin').val()) : was.autoBreakMin,
+  autoBreakMax: inForm('#bpSetAbMax').length ? lvlOrNull(inForm('#bpSetAbMax').val()) : was.autoBreakMax,
   quickBuffPopup: chk('bpSetQuickBuff', was.quickBuffPopup),
   quickBuffInfo: chk('bpSetQuickBuffInfo', was.quickBuffInfo),
   breakBtn: chk('fstBreakBtn', was.breakBtn),
@@ -195,6 +211,7 @@ const bpPopupHtml = (v) =>
   '</div>';
 
 let gameDraggable = false;
+let tabEdit = null; // what the FST tab does after a change, while the quick settings are open
 function settingsClosed() {
   try { $('#dialog_msg').dialog('option', 'draggable', gameDraggable); } catch (e) { /* ignore */ }
   $('#dialog_msg').closest('.ui-dialog').css({ top: '', left: '' });
@@ -203,9 +220,17 @@ function settingsClosed() {
   $('body').css('padding-right', '');
   $('#dialog_msg').closest('.ui-dialog').removeClass('bpSettingsDlg').find('.bpSetX').remove();
   $('#bpTipBox').hide();
+  $(QUICK).remove(); // nothing of the form stays behind
+  // the FST tab, when it is on this page, gets its own state back
+  formRoot = TAB;
+  onSettingEdit = tabEdit;
+  draftAlways = new Set(loadSettings().always);
+  renderZones();
 }
-export function openBackpackSettings(applied) {
+export function openBackpackSettings() {
   ensureSetCss();
+  if (formRoot === TAB) tabEdit = onSettingEdit;
+  formRoot = QUICK;
   draftAlways = new Set(SET.always);
   onSettingEdit = null;
   const buttons = [
@@ -214,7 +239,7 @@ export function openBackpackSettings(applied) {
       click: function () {
         mergeSettings(readBackpack());
         $(this).dialog('close');
-        applied();
+        document.dispatchEvent(new CustomEvent('fsb:bagsettings'));
       },
     },
     {
@@ -319,6 +344,8 @@ export function initFstTab() {
     } finally { busy = false; }
   }
   onSettingEdit = save;
+  // after the quick settings have closed (this is sent while they still are open)
+  document.addEventListener('fsb:bagsettings', () => setTimeout(() => { if (document.getElementById('fstSettings')) render(); }, 0));
 
   function build(tabs) {
     ensureSetCss();
@@ -492,7 +519,7 @@ export function installSettingsui() {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
     }
-    $('.bpChoice[data-g="' + $(this).attr('data-g') + '"]').removeClass('bp-on');
+    $(this).closest(QUICK + ',' + TAB).find('.bpChoice[data-g="' + $(this).attr('data-g') + '"]').removeClass('bp-on');
     $(this).addClass('bp-on');
     if (onSettingEdit) onSettingEdit();
   });

@@ -1,12 +1,14 @@
 // Entry point of the bundle. The loader (the small userscript in Tampermonkey) imports this file and calls the default
 // export: ctx = { build, base, manifest, gmInfo }. It must only run once per page; the loader makes sure of that.
 import { setInfo } from './core/info.js';
+import { initMedalData } from './core/medals.js';
+import { initMedalTips } from './features/medaltips.js';
 import { useGameTips } from './core/tips.js';
 import { $ } from './core/util.js';
 import { initActionList } from './features/actionlist.js';
 import { installAutobreak } from './features/autobreak.js';
 import { installBackpack } from './features/backpack.js';
-import { initBackpackPopup } from './features/bagpopup.js';
+import { initBackpackWindow } from './features/bagwindow.js';
 import { initFootprints } from './features/footprints.js';
 import { initTipCache } from './core/tipcache.js';
 import { initNotifications } from './features/notifications.js';
@@ -35,7 +37,7 @@ export default function start(ctx) {
   initActionList();
   initBuffMarket();
   initAuctionHouse();
-  initBackpackPopup();
+  initBackpackWindow();
   initSidebarWidgets();
   useGameTips();
   initWikiButton();
@@ -53,6 +55,8 @@ export default function start(ctx) {
   initGearBuilder();
   initBlueprints();
   initMasterMap();
+  initMedalData();
+  initMedalTips();
   initQuickBuffPopup();
   installAutobreak();
   installSettingsui();

@@ -1,3 +1,5 @@
+import { bagChanged } from '../core/bagapi.js';
+import { lockedSet as abLocks } from '../core/baglocks.js';
 import { adjustInventoryCount, requestFrag, withFst } from '../core/game.js';
 import { RARITIES } from '../core/items.js';
 import { loadSettings, recall, remember } from '../core/settings.js';
@@ -18,7 +20,7 @@ export function autoBreakMatches(items, s, locked) {
     (s.autoBreakMax === null || it.l <= s.autoBreakMax));
 }
 
-export const abLocks = () => { try { return new Set(JSON.parse(recall('locked') || '[]').map(String)); } catch (e) { return new Set(); } };
+export { abLocks };
 
 const abFailed = new Set();
 
@@ -112,7 +114,7 @@ async function autoBreak() {
     }
     if (ok) {
       adjustInventoryCount(ok);
-      if (window.__fsBackpack && typeof window.__fsBackpack._loadData === 'function') window.__fsBackpack._loadData(); // the backpack page shows the new bag
+      bagChanged(); // the backpack of the page and the backpack window show the new bag
     }
     if (ok || bad) {
       const sum = Object.keys(total).map((k) => total[k] + ' x ' + k).join(', ');

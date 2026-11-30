@@ -1,6 +1,6 @@
 import workerSource from 'fst:gearworker';
 import { ENHANCEMENTS } from '../core/enhancements.js';
-import { CAP, FORGE_ENH, QUALITIES, SLOTS, STAT_NAMES, evaluate, forgeEach, prepareData, upgrade } from '../core/gearsearch.js';
+import { FORGE_ENH, QUALITIES, SLOTS, STAT_NAMES, capOf, evaluate, forgeEach, prepareData, upgrade } from '../core/gearsearch.js';
 import { withFst } from '../core/game.js';
 import { info } from '../core/info.js';
 import { guideSetUrl, guideUrl, wikiSearchUrl, wikiUrl } from '../core/links.js';
@@ -11,6 +11,7 @@ import { loadSettings, recall, remember } from '../core/settings.js';
 import { toggleHtml, useToggleStyle } from '../core/toggle.js';
 import { typeIconStyle } from '../core/typebuttons.js';
 import { $, esc } from '../core/util.js';
+import { BONUS_CSS, createBonuses } from './gearbonus.js';
 import { CUSTOM_CSS, createCustomizer } from './gearcustom.js';
 
 // ---------------------------------------------------------------- loadout builder (the 'gear builder' in the code)
@@ -19,7 +20,9 @@ import { CUSTOM_CSS, createCustomizer } from './gearcustom.js';
 // be excluded from the builds; nothing changes until Regenerate. A loadout can be saved under a name: that is the toolkit's own list
 // (item ids, kept in this browser), not the game's Combat Sets, and nothing in the game changes. Saved ones can be exported and
 // imported (core/loadoutfile.js). Two loadouts, found or saved, or one and what you wear now, can be compared side by side. "Fully upgraded" counts every item as five times hell forged and perfectly crafted (core/gearsearch.js, upgrade);
-// what you wear is then shown with the craft and hell forge it really has. The Customizer tab (gearcustom.js) builds or changes a
+// what you wear is then shown with the craft and hell forge it really has. Totals can also include your base stats (with the skills that raise only those) and what your
+// guild gives through structures, relics and achievements (gearbonus.js, core/bonuses.js); the search then knows how much room each
+// enhancement still has. The Customizer tab (gearcustom.js) builds or changes a
 // loadout by hand. Saved names are one of a kind, whatever their capitals. The "i" button next to an item opens a pop-up about it: stats (base, craft, hell forge), set, where it
 // is got, and links to the guide and the wiki.
 // The items come from data/gear.json (collected from the official
@@ -181,13 +184,18 @@ export function initGearBuilder() {
     '#fsbGb .gbCmp th{padding:3px 6px;background:#c9a869;text-align:left;font-size:12px;border:0;}#fsbGb .gbCmp td{overflow-wrap:anywhere;}' +
     '#fsbGb .gbCmp .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}#fsbGb .gbCmp th.num{text-align:right;}' +
     '#fsbGb .gbCmp .up{color:#2f6a0a;font-weight:bold;}#fsbGb .gbCmp .down{color:#a00000;font-weight:bold;}#fsbGb .gbCmp .none{opacity:.45;}' +
-    '#fsbGb .gbCmp tr.key td:first-child{font-weight:bold;}#fsbGb .gbCmp tr.same td{opacity:.6;}' + CUSTOM_CSS;
+    '#fsbGb .gbCmp tr.key td:first-child{font-weight:bold;}#fsbGb .gbCmp tr.same td{opacity:.6;}' + BONUS_CSS + CUSTOM_CSS;
   document.head.appendChild(css);
   useToggleStyle();
 
   const opts = readJson(OPT_KEY, { min: '', max: '', qualities: [], source: 'all', worn: true, preferSets: false, upgraded: false, mode: 'stats', statOrder: STAT_NAMES.slice(), enhOrder: [] });
   const excl = readJson(EXCL_KEY, { items: [], sets: [] }); // [[id, name], ...]
   const saveOpts = () => remember(OPT_KEY, JSON.stringify(opts));
+  const bonus = createBonuses({
+    attr, num, opts, toggleHtml, enhChip, box: () => box,
+    // a switch or a level changed (`save`), or something was read: the panel and every total follow
+    changed: (save) => { if (save) saveOpts(); redrawAll(); },
+  });
   const saveExcl = () => remember(EXCL_KEY, JSON.stringify(excl));
 
   let box = null;
@@ -223,12 +231,12 @@ export function initGearBuilder() {
   const savedAs = (loadout, list) => { const ids = idsOf(loadout).join(); return list.find((x) => x.items.join() === ids); };
 
   // what the next search would use, to tell whether anything changed since the one on screen
-  const wanted = () => ({ opts: Object.assign(JSON.parse(JSON.stringify(opts)), { upgraded: !!(data && data.craft && opts.upgraded) }), items: excl.items.map((x) => x[0]), sets: excl.sets.map((x) => x[0]) });
+  const wanted = () => ({ opts: Object.assign(JSON.parse(JSON.stringify(opts)), { upgraded: !!(data && data.craft && opts.upgraded), boost: bonus.boost() }), items: excl.items.map((x) => x[0]), sets: excl.sets.map((x) => x[0]) });
   function changes() {
     if (!shown) return 0;
     const now = wanted();
     const diff = (a, b) => a.filter((x) => !b.includes(x)).length + b.filter((x) => !a.includes(x)).length;
-    const other = Object.keys(now.opts).filter((k) => !(k === 'worn' && now.opts.source !== 'guild') && !(k === 'enhOrder' && now.opts.mode === 'stats')
+    const other = Object.keys(now.opts).filter((k) => k !== 'bonus' && !(k === 'worn' && now.opts.source !== 'guild') && !(k === 'enhOrder' && now.opts.mode === 'stats')
       && !(k === 'statOrder' && now.opts.mode === 'enhOnly') &&JSON.stringify(now.opts[k]) !== JSON.stringify(shown.ran.opts[k])).length;
     return diff(now.items, shown.ran.items) + diff(now.sets, shown.ran.sets) + other;
   }
@@ -245,7 +253,12 @@ export function initGearBuilder() {
   // ---------- the options ----------
   const seg = (key, list) => '<div class="gbSeg">' + list.map(([v, label]) => '<button type="button" class="gbBtn' + (opts[key] === v ? ' on' : '') + '" data-seg="' + key + '" data-v="' + v + '">' + label + '</button>').join('') + '</div>';
   const toggle = (key, label, tip) => '<label class="gbSw"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + toggleHtml('data-sw="' + key + '"', opts[key]) + '<span>' + label + '</span></label>';
-  const orderList = (key, names, removable) => '<ol class="gbOrder" data-list="' + key + '">' + names.map((n, i) => '<li draggable="true" data-name="' + esc(n) + '"><span class="gbGrip">&#8942;&#8942;</span><b' + (key === 'enhOrder' ? ' class="gbEnh"' + enhTip(n) : '') + '>' + esc(key === 'statOrder' ? n[0].toUpperCase() + n.slice(1) : n) + '</b><span class="gbW" title="Weight">&times;' + (names.length - i) + '</span>' +
+  const fromGuild = (name) => {
+    const b = bonus.boost();
+    const v = (b && b.enh[name]) || 0;
+    return v ? ' <small class="gbW" title="' + (v >= capOf(b, name) ? 'Your guild gives all of it: gear adds nothing' : 'Given by your guild') + '">guild ' + (v >= capOf(b, name) ? 'full' : v + '%') + '</small>' : '';
+  };
+  const orderList = (key, names, removable) => '<ol class="gbOrder" data-list="' + key + '">' + names.map((n, i) => '<li draggable="true" data-name="' + esc(n) + '"><span class="gbGrip">&#8942;&#8942;</span><b' + (key === 'enhOrder' ? ' class="gbEnh"' + enhTip(n) : '') + '>' + esc(key === 'statOrder' ? n[0].toUpperCase() + n.slice(1) : n) + (key === 'enhOrder' ? fromGuild(n) : '') + '</b><span class="gbW" title="Weight">&times;' + (names.length - i) + '</span>' +
     '<button type="button" class="gbMini" data-move="-1" title="Move up"' + (i ? '' : ' disabled') + '>&#9650;</button><button type="button" class="gbMini" data-move="1" title="Move down"' + (i < names.length - 1 ? '' : ' disabled') + '>&#9660;</button>' +
     (removable ? '<button type="button" class="gbMini" data-act="dropEnh" title="Remove">&times;</button>' : '') + '</li>').join('') + '</ol>';
   const exclList = (kind, label) => (excl[kind].length ? '<div class="gbNote">' + label + '</div><ul class="gbExcl">' + excl[kind].map((x) => '<li><b>' + esc(x[1]) + '</b><button type="button" class="gbMini" data-restore="' + kind + '" data-id="' + x[0] + '">restore</button></li>').join('') + '</ul>' : '');
@@ -262,9 +275,10 @@ export function initGearBuilder() {
       (!data || data.craft ? toggle('upgraded', 'Fully upgraded', 'Counts every item as five times hell forged and perfectly crafted. The loadouts shown are re-totalled at once; Regenerate also ranks them again.') : '') +
       toggle('preferSets', 'Prefer complete sets', 'First as many slots as possible filled by complete sets, then as many sets as possible, then the best score. Without it, set bonuses still count.') +
       '<div class="gbH">Rank by</div><select data-mode>' + MODES.map(([v, l]) => '<option value="' + v + '"' + (opts.mode === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
-      (enhMode ? '<div class="gbH">Enhancements <span class="gbW">(counted up to 100%)</span></div>' + orderList('enhOrder', opts.enhOrder, true) +
+      (enhMode ? '<div class="gbH">Enhancements <span class="gbW">(counted up to their limit)</span></div>' + orderList('enhOrder', opts.enhOrder, true) +
         '<select data-add><option value="">Add an enhancement...</option>' + (data ? data.enh.filter((n) => !opts.enhOrder.includes(n)).map((n) => '<option>' + esc(n) + '</option>').join('') : '') + '</select>' : '') +
       (opts.mode !== 'enhOnly' ? '<div class="gbH">Stat importance <span class="gbW">(drag to reorder)</span></div>' + orderList('statOrder', opts.statOrder, false) : '') +
+      '<div class="gbH">Added to the totals</div>' + bonus.html() +
       (excl.items.length || excl.sets.length ? '<div class="gbH">Excluded <button type="button" class="gbMini" data-act="clearExcl">clear all</button></div>' + exclList('sets', 'Sets') + exclList('items', 'Items') : '');
     el.scrollTop = top;
     drawGo();
@@ -359,14 +373,15 @@ export function initGearBuilder() {
     return data.prepared[up];
   }
   const isUpgraded = () => !!(data && data.craft && opts.upgraded);
-  // what loadouts are totalled with: what the last search ranked by, or before any search what the panel says
-  const viewOpts = () => (shown ? shown.ran.opts : wanted().opts);
-  // a found loadout, totalled as the switch says now (the search may have ranked it the other way)
+  // what loadouts are totalled with: what the last search ranked by (before any search, what the panel says), and what the switches
+  // add now
+  const viewOpts = () => (shown ? Object.assign({}, shown.ran.opts, { boost: bonus.boost() }) : wanted().opts);
+  // a found loadout, totalled as the switches say now (the search may have ranked it with others)
   function totalled(b) {
     const up = isUpgraded();
-    if (up === !!shown.ran.opts.upgraded) return b;
+    if (up === !!shown.ran.opts.upgraded && JSON.stringify(bonus.boost()) === JSON.stringify(shown.ran.opts.boost)) return b;
     const p = preparedFor(up);
-    return evaluate(p, b.items.map((it) => (it ? p.byId.get(it.id) : null)), shown.ran.opts, b.free);
+    return evaluate(p, b.items.map((it) => (it ? p.byId.get(it.id) : null)), viewOpts(), b.free);
   }
   // a saved one has only its item ids: it is totalled from the item data as it is now
   function savedTotal(entry) {
@@ -407,8 +422,13 @@ export function initGearBuilder() {
   // an equipped item with the craft and hell forge it really has
   function asWorn(item, o) {
     const stats = item.s.slice();
-    (o.ca || []).concat(o.ha || []).forEach((x) => { const i = BONUS_STAT[x.id]; if (i !== undefined) stats[i] += Number(x.value) || 0; });
-    return Object.assign({}, item, { s: stats, e: item.e.map(([n, p]) => [n, p + (FORGE_ENH * (Number(o.hf) || 0)) / 5]) });
+    const up = [o.ca, o.ha].map((list) => { // craft, hell forge
+      const part = item.s.map(() => 0);
+      (list || []).forEach((x) => { const i = BONUS_STAT[x.id]; if (i !== undefined) part[i] += Number(x.value) || 0; });
+      part.forEach((v, i) => { stats[i] += v; });
+      return part;
+    });
+    return Object.assign({}, item, { s: stats, up, e: item.e.map(([n, p]) => [n, p + (FORGE_ENH * (Number(o.hf) || 0)) / 5]) });
   }
   // a side of the comparison, totalled the same way for both. With "Fully upgraded" off, what you wear counts at base values too.
   function sideOf(side) {
@@ -464,8 +484,9 @@ export function initGearBuilder() {
     const stats = STAT_LABELS.map((label, i) => (i < 4 || a.stats[i] || b.stats[i] ? '<tr><td>' + label + '</td><td class="num">' + num(a.stats[i]) + '</td><td class="num">' + num(b.stats[i]) + '</td>' + delta(b.stats[i] - a.stats[i], '') + '</tr>' : '')).join('');
     // the chosen enhancements first, in their order; nothing above the cap counts, so neither does it in the difference
     const names = wanted.concat(Object.keys(Object.assign({}, a.enh, b.enh)).filter((n) => !wanted.includes(n)).sort((x, y) => x.localeCompare(y)));
-    const pct = (v) => (v ? v + '%' + (v > CAP ? ' <span class="gbW" title="Only ' + CAP + '% counts">(' + CAP + ')</span>' : '') : '<span class="none">&ndash;</span>');
-    const enh = names.map((n) => '<tr class="' + (wanted.includes(n) ? 'key' : '') + '"><td>' + enhName(n) + '</td><td class="num">' + pct(a.enh[n] || 0) + '</td><td class="num">' + pct(b.enh[n] || 0) + '</td>' + delta(Math.min(CAP, b.enh[n] || 0) - Math.min(CAP, a.enh[n] || 0), '%') + '</tr>').join('');
+    const limit = (n) => capOf(viewOpts().boost, n);
+    const pct = (v, n) => (v ? v + '%' + (v > limit(n) ? ' <span class="gbW" title="Only ' + limit(n) + '% counts">(' + limit(n) + ')</span>' : '') : '<span class="none">&ndash;</span>');
+    const enh = names.map((n) => '<tr class="' + (wanted.includes(n) ? 'key' : '') + '"><td>' + enhName(n) + '</td><td class="num">' + pct(a.enh[n] || 0, n) + '</td><td class="num">' + pct(b.enh[n] || 0, n) + '</td>' + delta(Math.min(limit(n), b.enh[n] || 0) - Math.min(limit(n), a.enh[n] || 0), '%') + '</tr>').join('');
     // no data-hl here: there is no card whose tiles it could light up
     const setList = (l) => (itemBoxes(l, () => '', () => '').replace(/ data-hl="[\d ]*"/g, '') || '<span class="gbW">No items</span>') +
       (l.sets.length ? '<div class="gbW">' + l.setSlots + ' of 9 slots in complete sets</div>' : '');
@@ -479,6 +500,7 @@ export function initGearBuilder() {
       notes.push(isUpgraded() ? 'The loadout is fully upgraded; your equipped items have the craft and hell forge they have now.'
         : 'Your equipped items are counted at their base values too, without craft or hell forge, so that the two compare fairly.');
     }
+    if (bonus.note()) notes.push(esc(bonus.note()));
     if (unknown) notes.push(unknown + (unknown === 1 ? ' equipped item is' : ' equipped items are') + ' not in the item data, so the equipped totals leave ' + (unknown === 1 ? 'it' : 'them') + ' out.');
     if (sides.some((x) => x.loadout.free.length)) notes.push('Free slots count as empty: whatever you put there adds to the totals.');
     return '<div class="gbCmpTop"><button type="button" class="gbBtn" data-act="back">&#9664; ' + (view === 'custom' ? 'Back to the Customizer' : 'Back to the loadouts') + '</button><button type="button" class="gbBtn" data-act="swap">&#8646; Swap sides</button></div>' +
@@ -492,13 +514,20 @@ export function initGearBuilder() {
 
   const viewBar = (count) => '<div class="gbSeg gbViews">' + [['found', 'Search results'], ['saved', 'Saved loadouts (' + count + ')'], ['custom', 'Customizer']]
     .map(([v, label]) => '<button type="button" class="gbBtn' + (view === v ? ' on' : '') + '" data-view="' + v + '">' + label + '</button>').join('') + '</div>';
-  const upgradedNote = () => (isUpgraded() ? '<div class="gbStatus">Totals are for fully upgraded items. The item cards on hover show base values.</div>' : '');
+  const upgradedNote = () => (isUpgraded() ? '<div class="gbStatus">Totals are for fully upgraded items. The item cards on hover show base values.</div>' : '') +
+    (bonus.note() ? '<div class="gbStatus">' + esc(bonus.note()) + '</div>' : '');
+  // the chosen enhancements the guild leaves no room for
+  function fullNote() {
+    const o = viewOpts();
+    const full = o.mode === 'stats' || !o.boost ? [] : o.enhOrder.filter((n) => (o.boost.enh[n] || 0) >= capOf(o.boost, n));
+    return full.length ? '<div class="gbWarn">Your guild already gives all of ' + esc(full.join(', ')) + ', so gear adds nothing to ' + (full.length === 1 ? 'it' : 'them') + '.</div>' : '';
+  }
 
   function foundHtml() {
     if (!shown) return '<div class="gbMsg">Pick what you need on the left, then <b>Find loadouts</b>.<br>Stats and enhancements are the items\' base values unless <b>Fully upgraded</b> is on.</div>';
     const r = shown.result;
     return (r.exact ? '' : '<div class="gbWarn">' + (r.timedOut ? 'The search reached its time limit. ' : '') + 'These may not be the best loadouts there are.</div>') +
-      (r.builds.length ? '<div class="gbStatus">' + r.builds.length + (r.builds.length === 1 ? ' loadout' : ' loadouts') + ', found in ' + (r.ms / 1000).toFixed(1) + ' s. Exclude what you do not want, then Regenerate.</div>' + upgradedNote() + pickedBar() + r.builds.map((b, i) => card(totalled(b), 'f' + i, 'Loadout ' + (i + 1))).join('')
+      fullNote() + (r.builds.length ? '<div class="gbStatus">' + r.builds.length + (r.builds.length === 1 ? ' loadout' : ' loadouts') + ', found in ' + (r.ms / 1000).toFixed(1) + ' s. Exclude what you do not want, then Regenerate.</div>' + upgradedNote() + pickedBar() + r.builds.map((b, i) => card(totalled(b), 'f' + i, 'Loadout ' + (i + 1))).join('')
         : pickedBar() + '<div class="gbMsg">No loadout fits these choices. Try a wider level range, more qualities, or restore something you excluded.</div>');
   }
   function savedHtml(list) {
@@ -621,6 +650,17 @@ export function initGearBuilder() {
     q('.gbMain').classList.toggle('gbFull', view === 'custom'); // the Customizer has no use for the search options
   }
 
+  // the panel and the results again, with the cursor back in the box that was being typed in
+  function redrawAll() {
+    if (!box) return;
+    const at = document.activeElement;
+    const typing = at && box.contains(at) && at.dataset.bbuff ? { name: at.dataset.bbuff, side: !!at.closest('.gbSide'), from: at.selectionStart, to: at.selectionEnd } : null;
+    drawSide();
+    if (!running) drawResults();
+    const again = typing && q((typing.side ? '.gbSide' : '.gbRes') + ' [data-bbuff="' + typing.name + '"]');
+    if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(typing.from, typing.to); }
+  }
+
   // ---------- saving ----------
   function startEdit(key, what) {
     const x = byKey(key);
@@ -717,7 +757,6 @@ export function initGearBuilder() {
   async function find() {
     if (!data || running) return;
     if (opts.mode !== 'stats' && !opts.enhOrder.length) { problem = ''; drawResults('Add at least one enhancement, or rank by stats.', 'bad'); return; }
-    const ran = wanted();
     const id = ++runs;
     compare = null;
     editing = null;
@@ -733,11 +772,14 @@ export function initGearBuilder() {
     timer = setInterval(tick, 1000);
     const fail = (text) => { stop(); problem = text; drawResults(); drawGo(); };
     try {
+      if (!(await bonus.load())) throw new Error('could not read ' + bonus.problem() + '. Try again, or switch it off under Added to the totals');
+      if (running !== id) return;
       if (opts.source === 'guild') await loadGuild(); // read again every time: gear moves around
       else guild = null;
       if (running !== id) return;
       startWorker();
-    } catch (e) { fail('Could not search: ' + e.message); return; }
+    } catch (e) { if (running === id) fail('Could not search: ' + e.message + '.'); return; }
+    const ran = wanted();
     let available = null;
     if (guild) {
       available = new Set();
@@ -761,7 +803,7 @@ export function initGearBuilder() {
       opts: {
         minLevel: parseInt(opts.min, 10) || 0, maxLevel: parseInt(opts.max, 10) || 0, qualities: opts.qualities, available,
         excludedItems: new Set(excl.items.map((x) => x[0])), excludedSets: new Set(excl.sets.map((x) => x[0])),
-        upgraded: isUpgraded(), preferSets: opts.preferSets, mode: opts.mode, statOrder: opts.statOrder, enhOrder: opts.enhOrder, count: 5, timeLimit: TIME_LIMIT,
+        upgraded: isUpgraded(), boost: ran.opts.boost, preferSets: opts.preferSets, mode: opts.mode, statOrder: opts.statOrder, enhOrder: opts.enhOrder, count: 5, timeLimit: TIME_LIMIT,
       },
     });
   }
@@ -852,6 +894,7 @@ export function initGearBuilder() {
   }
 
   const custom = createCustomizer({
+    bonusHtml: bonus.foldedHtml,
     attr, num, STAT_LABELS, GRID, q, opts, excl, hasId, diamond, slotIcon, cardTip, enhChip, toggleHtml, infoButton, setTip, gearGrid, itemBoxes,
     savedList, idsOf, putSaved, findByName, nextName, preparedFor, isUpgraded, viewOpts, wornSide, openCompare, loadGuild,
     box: () => box, data: () => data, guild: () => guild, redraw: () => { if (!running) drawResults(); },
@@ -879,13 +922,15 @@ export function initGearBuilder() {
   }
 
   function onClick(e) {
+    const summary = e.target.closest('summary[data-bsum]');
+    if (summary) { bonus.fold(summary); return; }
     const item = e.target.closest('[data-about]');
     if (item) { e.preventDefault(); openAbout(+item.dataset.about, item); return; }
     const t = e.target.closest('button');
     if (!t) return;
     const d = t.dataset;
     if (d.act === 'closeAbout') closeAbout();
-    else if (custom.click(t)) return;
+    else if (bonus.click(t) || custom.click(t)) return;
     else if (d.act === 'customize') { const x = byKey(d.key); if (x) custom.customize(x.loadout(), x.entry); }
     else if (d.popset) { closeAbout(); flip(excl.sets, +d.popset, setName(+d.popset)); }
     else if (t.classList.contains('gbX')) close();
@@ -924,7 +969,7 @@ export function initGearBuilder() {
   }
   function onChange(e) {
     const t = e.target;
-    if (custom.change(t)) return;
+    if (bonus.change(t) || custom.change(t)) return;
     if (t.dataset.send !== undefined && transfer) {
       const v = +t.dataset.send;
       if (t.checked) transfer.chosen.add(v); else transfer.chosen.delete(v);
@@ -952,7 +997,7 @@ export function initGearBuilder() {
   }
   function onInput(e) {
     const t = e.target;
-    if (custom.input(t)) return;
+    if (bonus.input(t) || custom.input(t)) return;
     if (t.classList.contains('gbName') && editing) { editing.text = t.value; return; }
     if (t.hasAttribute('data-in') && transfer) { transfer.text = t.value; q('[data-act="read"]').disabled = !t.value.trim(); return; }
     if (!t.dataset.num) return;
@@ -985,7 +1030,7 @@ export function initGearBuilder() {
   }
 
   // ---------- the window ----------
-  const onKey = (e) => { if (e.key !== 'Escape') return; if (q('.gbPopOv')) closeAbout(); else if (!custom.closeFinder()) close(); };
+  const onKey = (e) => { if (e.key !== 'Escape') return; if (q('.gbPopOv')) closeAbout(); else if (!bonus.closePanel() && !custom.closeFinder()) close(); };
   function close() {
     if (!box) return;
     if (running) stop();
@@ -996,6 +1041,7 @@ export function initGearBuilder() {
     notice = '';
     popFrom = null;
     custom.closed();
+    bonus.closed();
     overlay.remove(); overlay = null;
     document.documentElement.style.overflow = pageLock[0];
     document.body.style.overflow = pageLock[1];
@@ -1029,7 +1075,7 @@ export function initGearBuilder() {
     ['dragstart', 'dragover', 'drop', 'dragend'].forEach((t) => box.addEventListener(t, onDrag));
     box.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && e.target.dataset.num && !q('[data-act="find"]:disabled')) find();
-      if (e.key === 'Enter' && custom.enter(e.target)) { e.preventDefault(); return; }
+      if (e.key === 'Enter' && (bonus.enter(e.target) || custom.enter(e.target))) { e.preventDefault(); return; }
       if (!e.target.classList.contains('gbName') || !editing) return;
       if (e.key === 'Enter') { e.preventDefault(); saveName(false); }
       if (e.key === 'Escape') { e.stopPropagation(); endEdit(); } // not the window
@@ -1055,6 +1101,7 @@ export function initGearBuilder() {
     }
     if (!box) return;
     if (data) { problem = ''; q('.gbWhen').textContent = num(data.items.length) + ' items from the guide, collected ' + data.collected; }
+    bonus.load(); // what the switches left on ask for
     drawSide();
     drawResults();
   }

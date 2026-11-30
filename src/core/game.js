@@ -15,6 +15,18 @@ export function adjustInventoryCount(removed) {
   }
 }
 
+// [current, maximum] from the stat bar, or null
+export function inventoryCount() {
+  const el = document.getElementById('statbar-inventory');
+  const m = el && el.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+  return m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : null;
+}
+// the bag was just read: the stat bar shows how many items are in it
+export function setInventoryCount(n) {
+  const now = inventoryCount();
+  if (now && now[0] !== n) adjustInventoryCount(now[0] - n);
+}
+
 // Every request to the game carries the fst token: the game's fsUrl() adds it; if that is missing, the token of the page's own links is used.
 export function withFst(u) {
   let r = typeof window.fsUrl === 'function' ? window.fsUrl(u) : u;
