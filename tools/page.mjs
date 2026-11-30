@@ -18,6 +18,9 @@ const SECTIONS = [
     'Add your base stats and your guild’s structures, relics and achievements to the totals, and any buffs from a searchable list (base-stat, gear, set and combat buffs are counted; each added buff says whether it is).',
     'Build or change a loadout yourself in the Customizer: search items for each slot and see what each one would add.',
   ]],
+  ['Medals', [
+    'Point at a medal on a profile or the Medal Collection page to see what it has rewarded and the most it can.',
+  ]],
   ['Break down', [
     'A break down button next to world loot, and an optional automatic break down with a log.',
   ]],
