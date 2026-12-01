@@ -17,6 +17,7 @@ A userscript for [Fallen Sword](https://fallensword.com/) that improves the back
 - **Skills Guide:** every skill with its type, who can learn it, the potions that give it and a bonus calculator.
 - **Inventing:** every blueprint of every folder in one paged list, with the folders to pick from, search by name or ingredient, filters, sorting, what you have of each ingredient, and inventing and moving from the list.
 - **Markets:** a searchable Buff Market, and search boxes and colour filters in the Auction House.
+- **Bestiary:** on a creature’s page, hovering an enhancement says what it does; the creature and each of its drops have Guide and Wiki buttons; each known habitat shows the realm’s level and has Guide, Wiki and Path Finder buttons.
 - **Medals:** pointing at a medal on a profile, yours or someone else’s, or on the Medal Collection page also shows what it has rewarded and, below the highest rank, what it rewards at that one.
 - **World map:** a wiki button, Footprints kept after a reload, a Path Finder (with a switch for portals), and a search box over the portal's list of destinations; on world maps, tooltips that sit under each place and show the zone's level.
 - **Quick Buff:** a draggable window with the buffs a target already has.
@@ -33,7 +34,7 @@ The toolkit is ES modules under `src/`, bundled with esbuild into one file. A sm
 | `loader/fs_toolkit.user.js` | the loader (rarely changes; Tampermonkey updates it from the install page) |
 | `src/main.js` | the entry point: starts every feature |
 | `src/core/` | shared pieces: jQuery, dialogs, settings storage, requests to the game, tooltips, item data, item type buttons, the medals and their rewards, the toggle switch, windows and right-click menus, what the profile page's backpack and the backpack window share (filter panel, filter rules, locks, requests), search and multi-buy for the shops |
-| `src/features/` | one module per feature: `backpack`, `actionlist` (break down button), `markets`, `bagwindow` (+ `bagcomponents` and `giftwindow`, which opens containers), `sidebars`, `wiki`, `pathfinder` (+ `route`), `guildstore`, `loyalty`, `arenashop`, `bazaar`, `skillguide`, `gearbuilder` (+ `gearworker`, with the search in `core/gearsearch`), `blueprints`, `notifications`, `quickbuff`, `autobreak`, `medaltips`, `settingsui` (quick settings and the FST tab) |
+| `src/features/` | one module per feature: `backpack`, `actionlist` (break down button), `markets`, `bagwindow` (+ `bagcomponents` and `giftwindow`, which opens containers), `sidebars`, `wiki`, `bestiary`, `pathfinder` (+ `route`), `guildstore`, `loyalty`, `arenashop`, `bazaar`, `skillguide`, `gearbuilder` (+ `gearworker`, with the search in `core/gearsearch`), `blueprints`, `notifications`, `quickbuff`, `autobreak`, `medaltips`, `settingsui` (quick settings and the FST tab) |
 | `tools/build.mjs` | builds `dist/`: the bundle, `manifest.json`, the loader and the install page |
 | `tools/serve.mjs` | the development server (see below) |
 | `data/gear.json` | every item and set of the official guide, with craft values and where each item is got, for the Loadout Builder (the format is described in `tools/make-gear-data.mjs`). To renew it: paste `tools/collect-gear.js` into the console of a guide page, download what `gearCollect.result()` returns, and run `node tools/make-gear-data.mjs <file>` |
