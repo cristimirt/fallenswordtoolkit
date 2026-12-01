@@ -1,7 +1,7 @@
 import { sleep } from './itemtips.js';
 import { $, esc } from './util.js';
 
-// Buying several of an item in a token shop that sells one at a time (Arena Token Shop, PvP Ladder rewards, Loyalty rewards): the
+// Buying several of an item in a token shop that sells one at a time (Loyalty rewards; the Bazaar too): the
 // game's own "Please confirm" dialog (what fsConfirm opens: a jQuery UI dialog with these classes), with the item, a quantity and
 // the cost added. The purchases are then made one after another in the background, with a counter and a progress bar in the same
 // window. It stops at the first purchase that does not go through, says why, and how many were bought. A purchase counts only when
