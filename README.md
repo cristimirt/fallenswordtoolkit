@@ -17,7 +17,7 @@ A userscript for [Fallen Sword](https://fallensword.com/) that improves the back
 - **Skills Guide:** every skill with its type, who can learn it, the potions that give it and a bonus calculator.
 - **Inventing:** every blueprint of every folder in one paged list, with the folders to pick from, search by name or ingredient, filters, sorting, what you have of each ingredient, and inventing and moving from the list.
 - **Markets:** a searchable Buff Market, and search boxes and colour filters in the Auction House.
-- **Bestiary:** on a creature’s page, hovering an enhancement says what it does; the creature and each of its drops have Guide and Wiki buttons; each known habitat shows the realm’s level and has Guide, Wiki and Path Finder buttons.
+- **Bestiary:** on a creature’s page, hovering an enhancement says what it does; the creature and each of its drops have Guide and Wiki buttons; each known habitat shows the realm’s level and has Guide, Wiki and Path Finder buttons. On the Collection tab, a medal’s tooltip has the requirement, the reward and the state on separate rows.
 - **Medals:** pointing at a medal on a profile, yours or someone else’s, or on the Medal Collection page also shows what it has rewarded and, below the highest rank, what it rewards at that one.
 - **World map:** a wiki button, Footprints kept after a reload, a Path Finder (with a switch for portals), and a search box over the portal's list of destinations; on world maps, tooltips that sit under each place and show the zone's level.
 - **Quick Buff:** a draggable window with the buffs a target already has.

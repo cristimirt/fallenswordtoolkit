@@ -2,13 +2,14 @@ import { ENHANCEMENTS } from '../core/enhancements.js';
 import { itemIdOf } from '../core/itemtips.js';
 import { guideUrl, wikiUrl } from '../core/links.js';
 import { loadMapData, PF_SITE } from '../core/mapdata.js';
-import { esc } from '../core/util.js';
+import { $, esc } from '../core/util.js';
 
 // ---------------------------------------------------------------- Bestiary: what a creature's page leaves out
 // On the page of one creature: what each of its enhancements does (on hover, under a dotted line), links to the Guide and the
 // Wiki for the creature and for each of its drops, and for each known habitat the realm's level (from the Path Finder's map
 // data) with links to the Guide, the Wiki and the Path Finder. Which of these there are depends on how far the game has
 // unlocked the creature's notes. The game draws the page itself and draws it again for every creature that is opened.
+// On the Collection tab, the tooltip of a medal gets the reward on a row of its own, and its state on another.
 
 const attr = (s) => esc(s).replace(/"/g, '&quot;');
 const norm = (s) => String(s || '').trim().toLowerCase();
@@ -98,6 +99,33 @@ function addHabitats(root) {
   });
 }
 
+// the medals of the Collection tab: their data is in the page, by the number of the medal (in the medal's link) and the
+// place of the tier among the medal's pictures
+let medals = null;
+function medalTier(el) {
+  if (!medals) {
+    try { medals = new Map(Object.values(JSON.parse(document.getElementById('bestiary-data').textContent).medals).map((m) => [String(m.id), m])); } catch (e) { return null; }
+  }
+  const medal = medals.get((/#medal-(\d+)/.exec(el.getAttribute('href') || '') || [])[1]);
+  const tier = medal && medal.tiers[Array.prototype.indexOf.call(el.parentNode.children, el)];
+  return tier ? { medal, tier } : null;
+}
+
+const row = (text, color) => '<div' + (color ? ' style="color:' + color + '"' : '') + '>' + esc(text) + '</div>';
+
+function medalTip(e) {
+  const el = e.target.closest && e.target.closest('a.bestiary-medal');
+  // only once the game has given it its tooltip: until then, try again on the next visit of the pointer
+  if (!el || el.hasAttribute('data-fsb-be') || !$.fn.qtip || el.getAttribute('data-hasqtip') === null) return;
+  const found = medalTier(el);
+  const api = found && $(el).qtip('api');
+  if (!api) return;
+  fresh(el);
+  const { medal, tier } = found;
+  const state = tier.granted ? row('Granted', '#9fe06a') : row(medal.preview ? 'Preview only' : tier.earned ? 'Earned' : 'Locked');
+  api.set('content.text', row(tier.name + ': ' + tier.requirement) + row('Reward: ' + tier.reward_text) + state);
+}
+
 export function initBestiary() {
   const root = document.getElementById('bestiary-detail');
   if (!root) return; // not the bestiary
@@ -111,6 +139,8 @@ export function initBestiary() {
     '#bestiary-detail tr.bestiary-loot .fsbBeLinks{margin-left:25px}' +
     '#bestiary-detail .fsbBeEnh{border-bottom:1px dotted currentColor;cursor:help}';
   document.head.appendChild(css);
+  // caught on the way down, so that the rows are there before the tooltip is drawn
+  document.addEventListener('mouseover', medalTip, true);
   const decorate = () => { addName(root); addEnhancements(root); addDrops(root); addHabitats(root); };
   new MutationObserver(decorate).observe(root, { childList: true, subtree: true });
   decorate();
