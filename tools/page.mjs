@@ -18,6 +18,10 @@ const SECTIONS = [
     'Add your base stats and your guild’s structures, relics and achievements to the totals, and any buffs from a searchable list (base-stat, gear, set and combat buffs are counted; each added buff says whether it is).',
     'Build or change a loadout yourself in the Customizer: search items for each slot and see what each one would add.',
   ]],
+  ['Bestiary', [
+    'Point at a creature’s enhancement to see what it does.',
+    'Guide and Wiki buttons for the creature and its drops; the level of each known habitat, with Guide, Wiki and Path Finder buttons.',
+  ]],
   ['Medals', [
     'Point at a medal on a profile or the Medal Collection page to see what it has rewarded and the most it can.',
   ]],

@@ -16,6 +16,5 @@ export const UNRELEASED_SKILLS = [
   [149, 'Short Circuit'],
   [38, 'Snatch'],
   [182, 'Soul Guard'],
-  [142, 'Swift Strike'],
   [162, 'Titan Slayer'],
 ];

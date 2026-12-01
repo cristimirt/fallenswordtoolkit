@@ -3,6 +3,7 @@
 import { setInfo } from './core/info.js';
 import { initMedalData } from './core/medals.js';
 import { initMedalTips } from './features/medaltips.js';
+import { initBestiary } from './features/bestiary.js';
 import { useGameTips } from './core/tips.js';
 import { $ } from './core/util.js';
 import { initActionList } from './features/actionlist.js';
@@ -57,6 +58,7 @@ export default function start(ctx) {
   initMasterMap();
   initMedalData();
   initMedalTips();
+  initBestiary();
   initQuickBuffPopup();
   installAutobreak();
   installSettingsui();
