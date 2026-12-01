@@ -33,7 +33,7 @@ const SECTIONS = [
     'Take or deposit several items at once, and take or recall items from other members.',
   ]],
   ['Reward pages (Loyalty and PvP Ladder)', [
-    'Item details next to every item, search and type filters, and buying several at once.',
+    'Item details next to every item, and search and type filters. On the Loyalty page, also buying several at once.',
   ]],
   ['Composing', [
     'Not enough gold to start or instantly finish a potion? One button, or Automatic Bank Withdrawal, takes what is missing from the bank.',
@@ -42,7 +42,7 @@ const SECTIONS = [
     'The name and buffs of every potion under it, and buying several at once.',
   ]],
   ['Arena Token Shop', [
-    'Item names, search and type filters, and buying several at once.',
+    'Item names, and search and type filters.',
   ]],
   ['Skills Guide', [
     'Every skill with its type, who can learn it, the potions that give it and a bonus calculator.',

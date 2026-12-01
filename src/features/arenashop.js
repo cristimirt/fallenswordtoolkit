@@ -1,19 +1,14 @@
 import { createFilterBar, FILTER_CSS } from '../core/filterbar.js';
-import { withFst } from '../core/game.js';
-import { RARITIES } from '../core/items.js';
 import { itemIdOf, PAPER_COLORS, rarityOf, readItemTips } from '../core/itemtips.js';
 import { loadSettings } from '../core/settings.js';
-import { buyDialog, textBalance, writeNumber } from '../core/shopbuy.js';
 import { ITEM_TYPES } from '../core/typebuttons.js';
 import { ARENA_ITEMS } from '../data/arenaitems.js';
 
 // ---------------------------------------------------------------- Arena Token shop
-// The shop (cmd=arena&subcmd=shop, and the page shown after a purchase, subcmd=shopbuy) sells one item per click and reloads the
-// page. Here the items are in a grid with a search box and item type buttons over it, every item has its name under it (the ones the
-// shop has had are built in, data/arenaitems.js; a new one is read from its tooltip), and a click asks how many to buy
-// (core/shopbuy.js; one purchase is the game's own address, index.php?cmd=arena&subcmd=shopbuy&shop_id=N).
-const MAX_QTY = 10000; // the game's own limit for a quantity
-const balance = textBalance(/You currently have\s*([\d,]+)\s*Arena Tokens/);
+// The shop (cmd=arena&subcmd=shop, and the page shown after a purchase, subcmd=shopbuy). Here the items are in a grid with a
+// search box and item type buttons over it, and every item has its name under it (the ones the shop has had are built in,
+// data/arenaitems.js; a new one is read from its tooltip). Buying is the game's own: the Qty box under each item sets how many
+// the click on its picture buys.
 
 const CSS =
   '.fsbArShop{margin:0 auto;}' +
@@ -45,13 +40,12 @@ export function initArenaShop() {
       const img = a.querySelector('img[data-tipped*="fetchitem.php"]');
       const tip = img ? img.getAttribute('data-tipped') : '';
       const table = a.closest('table');
-      const cell = table.parentElement; // the cell of the shop's own grid: the picture table, then the one with the token cost
+      const cell = table.parentElement; // the cell of the shop's own grid: the picture table, then the one with the cost and Qty
       const prices = table.nextElementSibling;
-      const cost = prices ? parseInt((/\d[\d,]*/.exec(prices.textContent) || ['0'])[0].replace(/,/g, ''), 10) : 0;
       const label = document.createElement('div');
       label.className = 'fsbArName';
       if (prices) prices.before(label);
-      return { a, tip, img: img ? img.src : '', key: itemIdOf(tip), shopId: a.id.slice('arena_shop_buy_'.length), cost, cell, label, row: cell.closest('tr'), name: '', type: -1, color: PAPER_COLORS[0] };
+      return { tip, key: itemIdOf(tip), cell, label, row: cell.closest('tr'), name: '', type: -1, color: PAPER_COLORS[0] };
     });
 
     // The shop's items sit in rows of a table, where hiding some would leave holes: they are moved into a grid of their own, in
@@ -80,28 +74,6 @@ export function initArenaShop() {
       it.label.textContent = name;
       it.label.style.color = it.color;
     }
-    // taken at the window, before the game's own "Are you sure?" sees the click
-    window.addEventListener('click', (e) => {
-      const a = e.target && e.target.closest ? e.target.closest('a[id^="arena_shop_buy_"]') : null;
-      const it = a && list.find((x) => x.a === a);
-      if (!it) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      buyDialog({
-        name: it.name || 'item',
-        color: (RARITIES[it.rarity] || RARITIES[0])[1],
-        tip: it.tip,
-        img: it.img,
-        cost: it.cost,
-        unit: 'Arena Tokens',
-        max: MAX_QTY,
-        balance,
-        show: (n) => writeNumber(document.getElementById('pCC'), 'You currently have', n),
-        bulk: true,
-        request: (quantity) => ({ url: withFst('/index.php?cmd=arena&subcmd=shopbuy&shop_id=' + it.shopId + '&quantity=' + quantity) }),
-      });
-    }, true);
-
     const unknown = [];
     list.forEach((it) => {
       const known = ARENA_ITEMS[it.key];

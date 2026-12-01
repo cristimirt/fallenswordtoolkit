@@ -9,19 +9,19 @@ import { ITEM_TYPES } from '../core/typebuttons.js';
 import { $, esc } from '../core/util.js';
 
 // ---------------------------------------------------------------- reward pages: Loyalty and PvP Ladder rewards
-// Both list what can be bought with a kind of token; the name and the buffs only show when you hover each item, and a Buy button
-// buys one, at once. This writes next to every item its name, type and quality, and for potions the buffs (skill, level, duration),
-// for any other item the lines of its tooltip (read once and kept in the browser, core/itemtips.js); puts a search box and item
-// type buttons over the list; and makes Buy ask how many (core/shopbuy.js). The purchase is the Buy button's own form, with that quantity.
+// Both list what can be bought with a kind of token; the name and the buffs only show when you hover each item. This writes next to
+// every item its name, type and quality, and for potions the buffs (skill, level, duration), for any other item the lines of its tooltip (read once and kept in the browser, core/itemtips.js); puts a search box and item
+// type buttons over the list. On the Loyalty page, whose Buy button buys one at once, it also makes Buy ask how many
+// (core/shopbuy.js; the purchase is the button's own form, with that quantity). PvP Ladder rewards has the game's own Qty box.
 const MAX_QTY = 1000; // the game's own limit for a quantity
 const PAGES = [
   {
     on: 'loyaltyInfo', cmd: /[?&]cmd=points\b/, sub: /[?&]subcmd=(loyalty|doloyalty)\b/, unit: 'Allegiance Tokens',
-    balance: textBalance(/You currently have\s*([\d,]+)/), after: 'You currently have',
+    ownBuy: { balance: textBalance(/You currently have\s*([\d,]+)/), after: 'You currently have' }, buyWidth: '70px',
   },
   {
     on: 'ladderInfo', cmd: /[?&]cmd=pvpladder\b/, sub: /[?&]subcmd=(rewards|doreward)\b/, unit: 'PvP Ladder Tokens',
-    balance: textBalance(/PvP Ladder Tokens:\s*([\d,]+)/), after: 'PvP Ladder Tokens',
+    buyWidth: '135px', // the game's Qty box and Buy button
   },
 ];
 export function initLoyalty() {
@@ -99,8 +99,8 @@ export function initLoyalty() {
       cost: price.cost,
       unit: price.gold ? 'Gold' : page.unit,
       max: MAX_QTY,
-      balance: price.gold ? goldBalance : page.balance,
-      show: (n) => (price.gold ? writeNumber(document.getElementById('statbar-gold'), '', n) : writeNumber(document.getElementById('pCC'), page.after, n)),
+      balance: price.gold ? goldBalance : page.ownBuy.balance,
+      show: (n) => (price.gold ? writeNumber(document.getElementById('statbar-gold'), '', n) : writeNumber(document.getElementById('pCC'), page.ownBuy.after, n)),
       bulk: true,
       request: (quantity) => {
         // what the Buy button's form sends, with the way of paying as it was when the dialog opened
@@ -137,7 +137,7 @@ export function initLoyalty() {
       head[0].style.width = '100px';
       head[1].style.width = 'auto';
       head[head.length - 2].style.width = '110px';
-      head[head.length - 1].style.width = '70px';
+      head[head.length - 1].style.width = page.buyWidth;
     }
     // the lines between the items may span one column more than there is, which would take part of the details' width
     Array.from(table.rows).forEach((r) => { if (r.cells.length === 1 && r.cells[0].colSpan > head.length) r.cells[0].colSpan = head.length; });
@@ -152,7 +152,7 @@ export function initLoyalty() {
     filters.apply();
 
     // Buy asks how many (this takes the place of the form's own sending, which buys one at once)
-    window.addEventListener('submit', (e) => {
+    if (page.ownBuy) window.addEventListener('submit', (e) => {
       const it = items.find((x) => x.form === e.target);
       if (!it) return;
       e.preventDefault();
