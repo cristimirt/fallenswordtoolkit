@@ -2,6 +2,8 @@ import workerSource from 'fst:gearworker';
 import { ENHANCEMENTS } from '../core/enhancements.js';
 import { FORGE_ENH, QUALITIES, SLOTS, STAT_NAMES, capOf, evaluate, forgeEach, prepareData, upgrade } from '../core/gearsearch.js';
 import { withFst } from '../core/game.js';
+import { readCombatSets } from './combatsets.js';
+import { CDN, GRID, SMALL, TALL, emptyTileCss } from '../core/gearlayout.js';
 import { info } from '../core/info.js';
 import { guideSetUrl, guideUrl, wikiSearchUrl, wikiUrl } from '../core/links.js';
 import { RARITIES } from '../core/items.js';
@@ -28,7 +30,6 @@ import { CUSTOM_CSS, createCustomizer } from './gearcustom.js';
 // The items come from data/gear.json (collected from the official
 // guide: base stats, no craft or hell forge), loaded when the window is first opened. For guild gear, the game's guild export only
 // says which items the guild has tagged, who holds them and whether they wear them.
-const CDN = 'https://cdn2.fallensword.com/';
 const STAT_LABELS = ['Attack', 'Defense', 'Armor', 'Damage', 'HP', 'Stamina', 'Stamina Gain', 'XP Gain', 'Gold Gain'];
 const MODES = [['stats', 'Stats'], ['enhStats', 'Enhancements, then stats'], ['enhOnly', 'Enhancements only']];
 const OPT_KEY = 'gearOpts';
@@ -36,11 +37,6 @@ const EXCL_KEY = 'gearExcl';
 const SAVED_KEY = 'gearSaved';
 const FILE_NAME = 'fs-loadouts.json';
 const TIME_LIMIT = 20000;
-// the places of the slots (their numbers in SLOTS) as the game shows what you wear: three rows of three
-const GRID = ['Gloves', 'Helmet', 'Amulet', 'Weapon', 'Armor', 'Shield', 'Ring', 'Boots', 'Rune'].map((name) => SLOTS.indexOf(name));
-const TALL = ['Weapon', 'Armor', 'Shield']; // the pictures of these are 60x90, of the small ones 30x30, of the others 60x60
-const SMALL = ['Amulet', 'Ring', 'Rune'];
-
 const num = (n) => Number(n).toLocaleString('en-US');
 const attr = (text) => esc(text).replace(/"/g, '&quot;');
 const readJson = (key, fallback) => { try { return Object.assign(fallback, JSON.parse(recall(key) || '{}')); } catch (e) { return fallback; } };
@@ -51,12 +47,7 @@ const enhChip = (name, rest, cls) => '<span class="' + cls + ' gbEnh"' + enhTip(
 // the diamond in the colour of an item's rarity, as under Qualities
 const diamond = (it) => '<i class="gbDia" style="background:' + (RARITIES[it.quality] || ['', '#888'])[1] + '" title="' + attr(it.q) + '"></i>';
 const levelTag = (it) => '<small class="gbLvl" title="Item level">Lvl ' + num(it.l) + '</small>';
-// the game's silhouettes of what goes in an empty slot (its own, on the profile)
-const SILHOUETTES = '/media/ui/equipment-slots/';
-const SILHOUETTE_SIZE = { Boots: '76% 76%', Gloves: '76% 76%', Weapon: '70% 80%', Rune: '58% 58%' };
-const emptyCss = '#fsbGb .gbTile.empty::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;margin:auto;width:70%;height:70%;background:rgba(24,20,14,.2);-webkit-mask:var(--gb-slot) center/contain no-repeat;mask:var(--gb-slot) center/contain no-repeat;pointer-events:none;}' +
-  SLOTS.map((name) => '#fsbGb .gbTile.empty.at' + name + '{--gb-slot:url(' + SILHOUETTES + name.toLowerCase() + '.svg);}' +
-    (SILHOUETTE_SIZE[name] ? '#fsbGb .gbTile.empty.at' + name + '::before{width:' + SILHOUETTE_SIZE[name].split(' ')[0] + ';height:' + SILHOUETTE_SIZE[name].split(' ')[1] + ';}' : '')).join('');
+const emptyCss = emptyTileCss('#fsbGb', 'gbTile');
 // the game's icon of an item's slot (SLOTS is in the order of the game's first nine item types)
 const slotIcon = (it) => '<i class="gbSlot" style="' + typeIconStyle(it.slot) + '" title="' + SLOTS[it.slot] + '"></i>';
 const cardTip = (it) => 'class="tip-dynamic" data-tipped="fetchitem.php?item_id=' + it.id + '&amp;inv_id=-1&amp;t=2&amp;p=-1"';
@@ -79,13 +70,13 @@ export function initGearBuilder() {
   const header = Array.from(document.querySelectorAll('#profileContainer .innerColumnHeader'))
     .find((h) => /Inventory/.test((h.querySelector('strong') || h).textContent) && /Combat\s*Sets/.test(h.textContent));
   if (!header) return;
-  const combat = Array.from(header.querySelectorAll('a')).find((a) => /Combat\s*Sets/.test(a.textContent));
-  if (!combat || document.getElementById('fsbGbOpen')) return;
+  const combatLink = Array.from(header.querySelectorAll('a')).find((a) => /Combat\s*Sets/.test(a.textContent));
+  if (!combatLink || document.getElementById('fsbGbOpen')) return;
   const link = document.createElement('a');
   link.id = 'fsbGbOpen';
   link.href = '#';
   link.textContent = 'Loadout Builder';
-  combat.after(document.createTextNode(' | '), link);
+  combatLink.after(document.createTextNode(' | '), link);
 
   const css = document.createElement('style');
   css.textContent =
@@ -219,6 +210,7 @@ export function initGearBuilder() {
   let compare = null; // { sides: [side, side] } while two are shown side by side; a side is { title, loadout, unknown, equipped }
   let listTop = 0; // where the list was scrolled to before comparing
   let problem = '';
+  let combat = null; // the game's Combat Sets as loadout entries (see convertCombat): null before they are read, 'loading', 'failed'
 
   const q = (sel) => box && box.querySelector(sel);
   const hasId = (list, id) => list.some((x) => x[0] === id);
@@ -293,11 +285,11 @@ export function initGearBuilder() {
     if (editing && editing.key === key) {
       if (editing.what === 'delete') return '<span class="gbEdit">Delete this saved loadout? <button type="button" class="gbBtn" data-act="deleteYes">Delete</button><button type="button" class="gbBtn" data-act="cancelEdit">Keep</button></span>';
       if (editing.what === 'replace') return '<span class="gbEdit">You already have a loadout called <b>' + esc(editing.other) + '</b>. Replace it?<button type="button" class="gbBtn" data-act="replaceYes">Replace</button><button type="button" class="gbBtn" data-act="otherName">Change name</button></span>';
-      return (editing.error ? '<span class="gbWarn" role="alert">' + esc(editing.error) + '</span>' : '') + '<span class="gbEdit"><input type="text" class="gbName" maxlength="' + NAME_MAX + '" value="' + attr(editing.text) + '" aria-label="Name of the loadout"><button type="button" class="gbBtn" data-act="nameOk">' + (saved ? 'Rename' : 'Save') + '</button><button type="button" class="gbBtn" data-act="cancelEdit">Cancel</button></span>';
+      return (editing.error ? '<span class="gbWarn" role="alert">' + esc(editing.error) + '</span>' : '') + '<span class="gbEdit"><input type="text" class="gbName" maxlength="' + NAME_MAX + '" value="' + attr(editing.text) + '" aria-label="Name of the loadout"><button type="button" class="gbBtn" data-act="nameOk">' + (saved && !saved.combat ? 'Rename' : 'Save') + '</button><button type="button" class="gbBtn" data-act="cancelEdit">Cancel</button></span>';
     }
     const picked = picks.includes(key);
     let own = '';
-    if (saved) own = '<button type="button" class="gbBtn" data-act="rename" data-key="' + key + '">Rename</button><button type="button" class="gbBtn" data-act="delete" data-key="' + key + '">Delete</button>';
+    if (saved && !saved.combat) own = '<button type="button" class="gbBtn" data-act="rename" data-key="' + key + '">Rename</button><button type="button" class="gbBtn" data-act="delete" data-key="' + key + '">Delete</button>';
     else {
       const was = savedAs(b, savedList());
       own = was ? '<span class="gbDone" title="' + attr('Saved as ' + was.name) + '">&#10003; Saved</span>' : '<button type="button" class="gbBtn" data-act="save" data-key="' + key + '" title="Keeps this loadout in the Loadout Builder. The game&#39;s Combat Sets are not changed.">Save Loadout</button>';
@@ -359,6 +351,7 @@ export function initGearBuilder() {
       (x) => (saved ? '' : '<button type="button" class="gbMini" data-xset="' + x.id + '">' + (isOut(x) ? 'undo' : 'exclude') + '</button>'));
     const all = Object.keys(b.enh).sort((x, y) => b.enh[y] - b.enh[x] || x.localeCompare(y)).map((n) => enhChip(n, b.enh[n] + '%', 'gbChip')).join('');
     return '<div class="gbCard' + (picks.includes(key) ? ' picked' : '') + '"><div class="gbTop"><b>' + esc(title) + '</b>' + (saved && saved.date ? '<span class="gbW">saved ' + esc(saved.date) + '</span>' : '') +
+      (saved && saved.combat && (saved.count < SLOTS.length || saved.unknown.length) ? '<span class="gbWarn" style="margin:0">' + (saved.count < SLOTS.length ? 'Incomplete: ' + saved.count + ' of ' + SLOTS.length + ' items. ' : '') + (saved.lost.length ? 'Lost: ' + saved.lost.map((id) => { const it = preparedFor(false).byId.get(id); return esc(it ? it.n : 'item ' + id); }).join(', ') + '. ' : '') + (saved.unknown.length ? saved.unknown.length + (saved.unknown.length === 1 ? ' item is' : ' items are') + ' not in the item data and left out of the totals.' : '') + '</span>' : '') +
       (b.sets.length ? '<span>' + b.sets.length + (b.sets.length === 1 ? ' complete set, ' : ' complete sets, ') + b.setSlots + ' of 9 slots</span>' : '') +
       '<span class="gbTools">' + tools(b, key, saved) + '</span></div>' +
       '<div class="gbBody">' + grid + '<div class="gbSum">' + chosen + '<div>' + stats + '</div>' + boxes +
@@ -394,6 +387,10 @@ export function initGearBuilder() {
     if (key[0] === 'f') {
       const b = shown && shown.result.builds[+key.slice(1)];
       return b ? { title: 'Loadout ' + (+key.slice(1) + 1), loadout: () => totalled(b), unknown: [] } : null;
+    }
+    if (key[0] === 'g') {
+      const set = Array.isArray(combat) && combat.find((x) => 'g' + x.id === key);
+      return set ? { title: set.name, combat: set, loadout: () => savedTotal(set), unknown: set.unknown } : null;
     }
     const entry = savedList().find((x) => 's' + x.id === key);
     if (!entry) return null;
@@ -512,7 +509,7 @@ export function initGearBuilder() {
       (shared ? '<div class="gbNote" style="padding:0 8px 6px;text-align:center">Faded: the same item on both sides.</div>' : '') + '</div>';
   }
 
-  const viewBar = (count) => '<div class="gbSeg gbViews">' + [['found', 'Search results'], ['saved', 'Saved loadouts (' + count + ')'], ['custom', 'Customizer']]
+  const viewBar = (count) => '<div class="gbSeg gbViews">' + [['found', 'Search results'], ['saved', 'Saved loadouts (' + count + ')'], ['sets', 'Combat Sets' + (Array.isArray(combat) ? ' (' + combat.length + ')' : '')], ['custom', 'Customizer']]
     .map(([v, label]) => '<button type="button" class="gbBtn' + (view === v ? ' on' : '') + '" data-view="' + v + '">' + label + '</button>').join('') + '</div>';
   const upgradedNote = () => (isUpgraded() ? '<div class="gbStatus">Totals are for fully upgraded items. The item cards on hover show base values.</div>' : '') +
     (bonus.note() ? '<div class="gbStatus">' + esc(bonus.note()) + '</div>' : '');
@@ -536,6 +533,37 @@ export function initGearBuilder() {
       (notice ? '<div class="gbStatus gbDone">' + esc(notice) + '</div>' : '');
     if (!list.length) return bar + '<div class="gbMsg">Nothing saved yet. <b>Save Loadout</b> on a search result keeps it here.<br>This list is the Loadout Builder\'s own, kept in this browser: your Combat Sets in the game stay as they are.</div>';
     return bar + upgradedNote() + pickedBar() + list.map((x) => card(savedTotal(x), 's' + x.id, x.name, x)).join('');
+  }
+
+  // ---------- the game's Combat Sets ----------
+  // a combat set as a loadout entry: one item id for each slot, from the item data; what the data does not know is `unknown`, and
+  // `count` is how many items the game keeps in it (fewer than 9: incomplete)
+  function convertCombat(sets) {
+    const p = preparedFor(false);
+    return sets.map((s) => {
+      const items = SLOTS.map(() => 0);
+      const unknown = [];
+      s.items.forEach((x) => { const it = p.byId.get(x.b); if (it) items[it.slot] = it.id; else unknown.push(x.b); });
+      return { id: s.id, name: s.name, items, free: [], combat: true, unknown, count: s.items.length, lost: s.lost.map((x) => x.b) };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  async function ensureCombat(force) {
+    if (!data || combat === 'loading' || (Array.isArray(combat) && !force)) return;
+    combat = 'loading';
+    if (!running && box) drawResults();
+    let sets = null;
+    try { sets = await readCombatSets(); } catch (e) { sets = null; }
+    if (!box) return;
+    combat = sets ? convertCombat(sets) : 'failed';
+    picks = picks.filter(byKey);
+    if (!running) drawResults();
+  }
+  function combatHtml() {
+    if (combat === 'loading' || combat === null) return '<div class="gbMsg">Loading your Combat Sets...</div>';
+    if (combat === 'failed') return '<div class="gbMsg bad">Your Combat Sets could not be read.<br><button type="button" class="gbBtn" data-act="readCombat">Try again</button></div>';
+    const bar = '<div class="gbBar"><button type="button" class="gbBtn" data-act="readCombat">Read them again</button></div><div class="gbStatus">These are the game&#39;s own Combat Sets, as they are now. Compare them, open one in the Customizer, or keep a copy in your saved loadouts (nothing changes in the game).</div>';
+    if (!combat.length) return bar + '<div class="gbMsg">You have no Combat Sets yet.</div>';
+    return bar + upgradedNote() + pickedBar() + combat.map((x) => card(savedTotal(x), 'g' + x.id, x.name, x)).join('');
   }
 
   // ---------- export and import ----------
@@ -643,7 +671,7 @@ export function initGearBuilder() {
     else if (compare) el.innerHTML = comparison();
     else {
       const list = savedList();
-      el.innerHTML = viewBar(list.length) + (view === 'saved' ? (data ? savedHtml(list) : '') : view === 'custom' ? (data ? upgradedNote() + custom.html() : '') : foundHtml());
+      el.innerHTML = viewBar(list.length) + (view === 'saved' ? (data ? savedHtml(list) : '') : view === 'custom' ? (data ? upgradedNote() + custom.html() : '') : view === 'sets' ? (data ? combatHtml() : '') : foundHtml());
       open.forEach((n) => { const d = el.querySelector('details[data-build="' + n + '"]'); if (d) d.open = true; });
     }
     el.scrollTop = top;
@@ -665,7 +693,7 @@ export function initGearBuilder() {
   function startEdit(key, what) {
     const x = byKey(key);
     if (!x) { drawResults(); return; }
-    const text = x.entry ? x.title : nextName(); // not "Loadout 1", which a search result is called
+    const text = x.entry || x.combat ? x.title : nextName(); // not "Loadout 1", which a search result is called
     editing = { key, what, text };
     drawResults();
     const input = q('.gbName');
@@ -707,8 +735,11 @@ export function initGearBuilder() {
       keepSaved(list);
     } else {
       if (same && !replace) { editing = { key, what: 'replace', text, other: same.name }; drawResults(); return; }
-      const b = shown.result.builds[+key.slice(1)];
-      putSaved(name, idsOf(b), b.free.slice(), same ? same.id : 0);
+      if (x.combat) putSaved(name, x.combat.items.slice(), [], same ? same.id : 0);
+      else {
+        const b = shown.result.builds[+key.slice(1)];
+        putSaved(name, idsOf(b), b.free.slice(), same ? same.id : 0);
+      }
     }
     endEdit();
   }
@@ -896,11 +927,12 @@ export function initGearBuilder() {
   const custom = createCustomizer({
     bonusHtml: bonus.foldedHtml,
     attr, num, STAT_LABELS, GRID, q, opts, excl, hasId, diamond, slotIcon, cardTip, enhChip, toggleHtml, infoButton, setTip, gearGrid, itemBoxes,
+    combatSets: () => (Array.isArray(combat) ? combat : []), ensureCombat: () => ensureCombat(),
     savedList, idsOf, putSaved, findByName, nextName, preparedFor, isUpgraded, viewOpts, wornSide, openCompare, loadGuild,
     box: () => box, data: () => data, guild: () => guild, redraw: () => { if (!running) drawResults(); },
     itemImage: (id) => CDN + 'items/' + id + '.gif',
     upgradedSwitch: () => (data.craft ? toggle('upgraded', 'Fully upgraded', 'Counts every item as five times hell forged and perfectly crafted.') : ''),
-    show: () => { view = 'custom'; compare = null; editing = null; transfer = null; drawResults(); q('.gbRes').scrollTop = 0; },
+    show: () => { view = 'custom'; compare = null; editing = null; transfer = null; ensureCombat(); drawResults(); q('.gbRes').scrollTop = 0; },
   });
 
   // ---------- what is clicked ----------
@@ -931,13 +963,14 @@ export function initGearBuilder() {
     const d = t.dataset;
     if (d.act === 'closeAbout') closeAbout();
     else if (bonus.click(t) || custom.click(t)) return;
-    else if (d.act === 'customize') { const x = byKey(d.key); if (x) custom.customize(x.loadout(), x.entry); }
+    else if (d.act === 'customize') { const x = byKey(d.key); if (x) custom.customize(x.loadout(), x.entry, x.combat ? x.title : ''); }
+    else if (d.act === 'readCombat') ensureCombat(true);
     else if (d.popset) { closeAbout(); flip(excl.sets, +d.popset, setName(+d.popset)); }
     else if (t.classList.contains('gbX')) close();
     else if (d.act === 'find') find();
     else if (d.act === 'stop') { stop(); drawResults(); drawGo(); }
     else if (d.act === 'vsWorn') compareWorn(d.key, t);
-    else if (d.view) { view = d.view; editing = null; transfer = null; notice = ''; drawResults(); q('.gbRes').scrollTop = 0; }
+    else if (d.view) { view = d.view; editing = null; transfer = null; notice = ''; if (view === 'sets' || view === 'custom') ensureCombat(); drawResults(); q('.gbRes').scrollTop = 0; }
     else if (d.act === 'export') { editing = null; notice = ''; transfer = { mode: 'export', chosen: new Set(savedList().map((x) => x.id)), note: '', text: '' }; drawResults(); }
     else if (d.act === 'import') { editing = null; notice = ''; transfer = { mode: 'import', text: '', found: null, skipped: 0, chosen: new Set(), error: '' }; drawResults(); }
     else if (d.act === 'transferBack') { transfer = null; drawResults(); }
@@ -1035,6 +1068,7 @@ export function initGearBuilder() {
     if (!box) return;
     if (running) stop();
     box.remove(); box = null;
+    combat = null;
     compare = null;
     editing = null;
     transfer = null;
@@ -1100,6 +1134,7 @@ export function initGearBuilder() {
       problem = 'The item data could not be loaded (' + e.message + '). Close the window and try again.';
     }
     if (!box) return;
+    if (data && (view === 'sets' || view === 'custom')) ensureCombat();
     if (data) { problem = ''; q('.gbWhen').textContent = num(data.items.length) + ' items from the guide, collected ' + data.collected; }
     bonus.load(); // what the switches left on ask for
     drawSide();

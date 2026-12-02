@@ -7,6 +7,7 @@ import { initBestiary } from './features/bestiary.js';
 import { useGameTips } from './core/tips.js';
 import { $ } from './core/util.js';
 import { initActionList } from './features/actionlist.js';
+import { initCreatureProgress } from './features/creatureprogress.js';
 import { installAutobreak } from './features/autobreak.js';
 import { installBackpack } from './features/backpack.js';
 import { initBackpackWindow } from './features/bagwindow.js';
@@ -23,6 +24,7 @@ import { initSkillGuide } from './features/skillguide.js';
 import { initAuctionHouse, initBuffMarket } from './features/markets.js';
 import { initPathfinder } from './features/pathfinder.js';
 import { initPortalSearch } from './features/portalsearch.js';
+import { initCombatSets } from './features/combatsets.js';
 import { initGearBuilder } from './features/gearbuilder.js';
 import { initBlueprints } from './features/blueprints.js';
 import { initQuickBuffPopup } from './features/quickbuff.js';
@@ -36,6 +38,7 @@ export default function start(ctx) {
   if (!$) return; // a page without jQuery is not a game page
   setInfo(ctx);
   initActionList();
+  initCreatureProgress();
   initBuffMarket();
   initAuctionHouse();
   initBackpackWindow();
@@ -54,6 +57,7 @@ export default function start(ctx) {
   initPathfinder();
   initPortalSearch();
   initGearBuilder();
+  initCombatSets();
   initBlueprints();
   initMasterMap();
   initMedalData();

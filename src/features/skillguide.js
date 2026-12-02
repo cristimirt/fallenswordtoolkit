@@ -1,3 +1,4 @@
+import { readItemTips } from '../core/itemtips.js';
 import { guideUrl, wikiUrl } from '../core/links.js';
 import { loadSettings, recall, remember } from '../core/settings.js';
 import { toggleHtml, useToggleStyle } from '../core/toggle.js';
@@ -148,6 +149,7 @@ export function initSkillGuide() {
       '#fsbSg .sgPots::-webkit-scrollbar{width:9px;height:9px;}#fsbSg .sgPots::-webkit-scrollbar-track{background:#d9b774;border-radius:4px;box-shadow:inset 0 0 2px #20170399;}#fsbSg .sgPots::-webkit-scrollbar-thumb{background:#8a6a38;border:1px solid #20170396;border-radius:4px;}#fsbSg .sgPots::-webkit-scrollbar-thumb:hover{background:#6b5230;}' +
       '#fsbSg .sgPot{display:flex;gap:8px;align-items:center;padding:3px 6px;border-top:1px solid #20170326;}#fsbSg .sgPot:first-child{border-top:0;}' +
       '#fsbSg .sgPot img{flex:none;width:24px;height:36px;border-radius:2px;background:#2e261c;}#fsbSg .sgPot .sgNoIc{flex:none;width:24px;height:36px;border-radius:2px;background:#d9b774;}' +
+      '#fsbSg .sgAh:not(.on){display:none !important;}' +
       '#fsbSg .sgPotT{min-width:0;flex:1;}#fsbSg .sgPotT a{font-weight:600;cursor:default;text-decoration:none;}#fsbSg .sgPotT small{display:block;color:#6b5230;font-size:11px;}' +
       '#fsbSg .sgPotL{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}#fsbSg .sgPotL small{display:block;color:#6b5230;font-size:11px;}' +
       '#fsbSg .sgNone{padding:20px;text-align:center;color:#6b5230;}';
@@ -191,6 +193,29 @@ export function initSkillGuide() {
     }
     return true;
   };
+  // The Auction House button of a potion that can be traded: whether it can is in the potion's tooltip, which is read once (and
+  // kept, core/itemtips.js), so the button shows when that is known and says it is not bound.
+  const tradable = new Map(); // item id -> true when the potion is not bound
+  const asked = new Set();
+  let reading = Promise.resolve();
+  const ahLink = (p) => '<a class="sgLk sgAh' + (tradable.get(p.id) ? ' on' : '') + '" data-id="' + p.id + '" href="' + esc(withFst('/index.php?cmd=auctionhouse&search=' + encodeURIComponent(p.name))) + '" target="_blank" rel="noopener" title="Search the Auction House for ' + esc(p.name) + '">AH</a>';
+  function readTradable() {
+    const todo = [];
+    $('#sgList .sgAh').each(function () {
+      const id = +this.getAttribute('data-id');
+      if (tradable.has(id) || asked.has(id)) return;
+      asked.add(id);
+      todo.push({ key: String(id), tip: 'fetchitem.php?item_id=' + id + '&inv_id=-1&t=2&p=-1' });
+    });
+    if (!todo.length) return;
+    reading = reading
+      .then(() => readItemTips(todo, (key, info) => {
+        tradable.set(+key, !info.bn);
+        if (!info.bn) $('#sgList .sgAh[data-id="' + key + '"]').addClass('on');
+      }))
+      .catch((e) => console.debug('[Toolkit] could not read the potions', e))
+      .then(() => todo.forEach((it) => { if (!tradable.has(+it.key)) asked.delete(+it.key); })); // not read: asked again next time
+  }
   const fact = (label, yes, text) => '<span>' + label + ' <b class="' + (yes ? 'sgYes' : 'sgNo') + '">' + text + '</b></span>';
   const potHtml = (s) => s.potions.map((p) => {
     const tip = p.id ? ' class="tip-dynamic" data-tipped="' + esc('fetchitem.php?item_id=' + p.id + '&inv_id=-1&t=2&p=-1') + '"' : '';
@@ -198,7 +223,7 @@ export function initSkillGuide() {
     const srcs = joinYears(ss.filter((x) => x[0] === 'chest').map(sourceText)).concat(ss.filter((x) => x[0] !== 'chest').map(sourceText));
     const b = s.pp ? bonus(s.pp, p.lvl) : '';
     return '<div class="sgPot">' + (p.id ? '<img' + tip + ' src="' + CDN + 'items/' + p.id + '.gif" alt="" loading="lazy">' : '<span class="sgNoIc"></span>') +
-      '<div class="sgPotT"><a' + tip + ' style="color:' + (LIGHT[p.rar] || '#3b2a14') + '">' + esc(p.name) + '</a>' + lk(wikiUrl(p.name), 'Wiki', 'Wiki page of ' + p.name) + (p.id ? lk(guideUrl('item', p.id), 'Guide', 'Guide page of ' + p.name) : '') + '<small>' + (srcs.length ? esc(srcs.join(' · ')) : 'Source not known') + '</small></div>' +
+      '<div class="sgPotT"><a' + tip + ' style="color:' + (LIGHT[p.rar] || '#3b2a14') + '">' + esc(p.name) + '</a>' + lk(wikiUrl(p.name), 'Wiki', 'Wiki page of ' + p.name) + (p.id ? lk(guideUrl('item', p.id), 'Guide', 'Guide page of ' + p.name) : '') + (p.id ? ahLink(p) : '') + '<small>' + (srcs.length ? esc(srcs.join(' · ')) : 'Source not known') + '</small></div>' +
       '<div class="sgPotL"><b>Level ' + p.lvl + '</b> <button type="button" class="sgLk sgSim' + (simBy.get(s.id) === p.lvl ? ' on' : '') + '" data-id="' + s.id + '" data-lvl="' + p.lvl + '" title="Simulate this skill at level ' + p.lvl + '">Simulate</button>' + (b ? ' <span class="sgSimv">' + esc(b) + '</span>' : '') + '<small>' + p.min + ' min</small></div></div>';
   }).join('');
   // what the skill tree of the game shows for a skill that can be learned
@@ -240,6 +265,7 @@ export function initSkillGuide() {
     $('#sgList').html(list.length ? list.map(rowHtml).join('') : '<div class="sgNone">No skill matches these filters.</div>');
     // some unreleased skills have no icon (yet): a question mark in its place
     $('#sgList img.sgIco').on('error', function () { $(this).replaceWith('<span class="sgIco sgNoImg" title="No icon">?</span>'); });
+    readTradable();
   }
 
   // ---------- events

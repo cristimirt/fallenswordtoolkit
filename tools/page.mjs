@@ -12,10 +12,15 @@ const SECTIONS = [
     'Item counts on the type icons and locked items.',
     'The bag icon of the top bar opens your backpack and components in a window on any game page, with the same filters, locks and settings; on your profile it scrolls to the backpack.',
   ]],
+  ['Combat Sets', [
+    'Combat Sets in the Inventory header of your profile opens a window: what you wear, or the items of the set you pick, laid out like your gear, and a searchable table of your combat sets.',
+    'Sets with fewer than 9 items are marked incomplete, with counters for saved, incomplete and maximum sets (a copy of each set is kept in this browser, so the items the game took out of one can be named); save what you wear as a new set or over an existing one, repair a set that lost items, use or delete one, or find the maximum number the game allows.',
+  ]],
   ['Loadout Builder', [
     'Suggests complete loadouts from all the items in the game or your guild’s tagged ones.',
     'Choose levels, qualities, the stats or enhancements that matter and whether to prefer complete sets; exclude items or sets and regenerate, count items fully hell forged and perfect crafted, save, export and import loadouts, see any item’s details and where to get it, and compare them with each other or with your equipped gear.',
     'Add your base stats and your guild’s structures, relics and achievements to the totals, and any buffs from a searchable list (base-stat, gear, set and combat buffs are counted; each added buff says whether it is).',
+    'A Combat Sets tab lists your game’s Combat Sets as loadouts: compare them with each other, with what you wear or with a saved loadout, open one in the Customizer, or keep a copy in your saved loadouts.',
     'Build or change a loadout yourself in the Customizer: search items for each slot and see what each one would add.',
   ]],
   ['Bestiary', [
@@ -24,6 +29,9 @@ const SECTIONS = [
   ]],
   ['Medals', [
     'Point at a medal on a profile or the Medal Collection page to see what it has rewarded and the most it can.',
+  ]],
+  ['Bestiary progress in the action list', [
+    'The kills still needed to finish a creature’s Bestiary entry, next to its name; point at it for the kills so far and the next stage. Kills count as you fight, Doubler included, and are checked against the Bestiary every 10 seconds.',
   ]],
   ['Break down', [
     'A break down button next to world loot, and an optional automatic break down with a log.',
@@ -45,7 +53,7 @@ const SECTIONS = [
     'Item names, and search and type filters.',
   ]],
   ['Skills Guide', [
-    'Every skill with its type, who can learn it, the potions that give it and a bonus calculator.',
+    'Every skill with its type, who can learn it, the potions that give it and a bonus calculator. Each potion has Wiki and Guide buttons, and an Auction House button when it is not bound.',
   ]],
   ['Inventing', [
     'Every blueprint of every folder in one list: search by name or ingredient, filter and sort.',
