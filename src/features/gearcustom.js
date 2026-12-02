@@ -99,11 +99,21 @@ export function createCustomizer(g) {
   const start = (items, name, free) => change(() => { draft = { items: items.slice(), base: items.slice(), name: name || '', free: (free || []).slice() }; });
 
   // from a card of the window: a search result, or with `entry` a saved one
-  function customize(loadout, entry) {
+  // (a combat set has no `entry`, which is a saved loadout: it only gives its name)
+  function customize(loadout, entry, name) {
     const items = entry ? entry.items.slice() : g.idsOf(loadout);
     g.show();
-    const run = () => start(items, entry ? entry.name : '', entry ? entry.free : loadout.free);
-    replaceWith(entry ? entry.name : 'the search result', run);
+    const run = () => start(items, entry ? entry.name : name || '', entry ? entry.free : loadout.free);
+    replaceWith(entry ? entry.name : name || 'the search result', run);
+  }
+  function fromCombat(id) {
+    const set = g.combatSets().find((x) => x.id === id);
+    if (!set) return;
+    replaceWith(set.name, () => {
+      start(set.items, set.name, []);
+      const lost = set.unknown.length;
+      if (lost) { note = lost + (lost === 1 ? ' item of this combat set is' : ' items of this combat set are') + ' not in the item data and could not be added.'; g.redraw(); }
+    });
   }
   function fromSaved(id) {
     const entry = g.savedList().find((x) => x.id === id);
@@ -187,20 +197,24 @@ export function createCustomizer(g) {
     const b = totals(draft.items);
     const saved = g.savedList();
     const options = (first) => '<option value="">' + first + '</option>' + saved.map((x) => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('');
+    const combat = g.combatSets();
+    const combatOptions = (first, prefix) => '<option value="">' + first + '</option>' + combat.map((x) => '<option value="' + prefix + x.id + '">' + esc(x.name) + '</option>').join('');
     const grid = g.gearGrid(b.items,
       (i) => (draft.items[i] ? 'an item that is no longer in the item data. Click to choose another' : 'click to add an item'),
       (it) => ({ cls: '', buttons: '<button type="button" class="gbDrop" data-crm="' + it.slot + '" title="Take it out of the loadout" aria-label="' + attr('Remove ' + it.n) + '">&times;</button>' }),
       (i) => ' data-cslot="' + i + '" aria-label="' + attr('Add: ' + SLOTS[i]) + '"');
     return '<div class="gbCard gbCust">' +
       '<div class="gbCRow"><span>Start from:</span><button type="button" class="gbBtn" data-act="cNew">An empty loadout</button><button type="button" class="gbBtn" data-act="cWorn"' + (loading ? ' disabled' : '') + '>' + (loading ? 'Loading...' : 'My equipped gear') + '</button>' +
-      (saved.length ? '<select data-cload aria-label="Start from a saved loadout">' + options('A saved loadout...') + '</select>' : '') + g.upgradedSwitch() + '</div>' +
+      (saved.length ? '<select data-cload aria-label="Start from a saved loadout">' + options('A saved loadout...') + '</select>' : '') +
+      (combat.length ? '<select data-cloadc aria-label="Start from a Combat Set">' + combatOptions('A Combat Set...', '') + '</select>' : '') + g.upgradedSwitch() + '</div>' +
       g.bonusHtml() + question() +
       '<div class="gbCRow"><input type="text" class="gbName" data-cname maxlength="' + NAME_MAX + '" placeholder="' + attr(suggested()) + '" value="' + attr(draft.name) + '" aria-label="Name of the loadout">' +
       '<button type="button" class="gbBtn go" data-act="cSave"' + (filled() ? '' : ' disabled') + '>Save Loadout</button>' +
       (note ? '<span class="gbDone" role="status">' + esc(note) + '</span>' : dirty() ? '<span class="gbDirty">Changes not saved</span>' : '') + '</div>' +
       '<div class="gbCRow"><button type="button" class="gbBtn" data-act="cUndo"' + (undo.length ? '' : ' disabled') + '>&#8630; Undo</button><button type="button" class="gbBtn" data-act="cClear"' + (filled() ? '' : ' disabled') + '>Clear all</button>' +
       '<button type="button" class="gbBtn" data-act="cVsWorn"' + (filled() ? '' : ' disabled') + '>Compare with equipped</button>' +
-      (saved.length && filled() ? '<select data-cvs aria-label="Compare with a saved loadout">' + options('Compare with a saved loadout...') + '</select>' : '') + '</div>' +
+      (saved.length && filled() ? '<select data-cvs aria-label="Compare with a saved loadout">' + options('Compare with a saved loadout...') + '</select>' : '') +
+      (combat.length && filled() ? '<select data-cvsc aria-label="Compare with a Combat Set">' + combatOptions('Compare with a Combat Set...', '') + '</select>' : '') + '</div>' +
       '<div class="gbBody">' + grid + '<div class="gbSum">' + summary(b) + '</div></div></div>';
   }
 
@@ -433,6 +447,8 @@ export function createCustomizer(g) {
   function changeValue(t) {
     const d = t.dataset;
     if (d.cload !== undefined) { if (t.value) { const id = +t.value; t.value = ''; fromSaved(id); } return true; }
+    if (d.cloadc !== undefined) { if (t.value) { const id = +t.value; t.value = ''; fromCombat(id); } return true; }
+    if (d.cvsc !== undefined) { if (t.value) g.openCompare([{ key: 'c' }, { key: 'g' + t.value }]); return true; }
     if (d.cvs !== undefined) { if (t.value) g.openCompare([{ key: 'c' }, { key: 's' + t.value }]); return true; }
     if (!finder) return false;
     if (d.fmust !== undefined) { if (t.value) { f.must.push({ key: t.value, min: '' }); refilter(true); } } else if (d.fsort !== undefined) { f.sort = t.value; f.dir = t.value === 'name' ? 1 : -1; refilter(true); } else if (d.fworn !== undefined) { f.worn = t.checked; refilter(true); } else return !!t.closest('.gbFindOv');
