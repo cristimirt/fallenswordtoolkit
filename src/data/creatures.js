@@ -55,5 +55,10 @@ export const TITANS = {
   8464: ['Twangy Quangy (Titan)', 6000, 'Golem'],
 };
 
+// titans the Guide does not list, whose creature id is not known: [name, level]
+const NOT_IN_GUIDE = [
+  ['Ragnarok (Titan)', 200],
+];
+
 // the same by name, for pages that only have that
-export const TITAN_LEVELS = new Map(Object.keys(TITANS).map((id) => [TITANS[id][0], TITANS[id][1]]));
+export const TITAN_LEVELS = new Map(Object.keys(TITANS).map((id) => [TITANS[id][0], TITANS[id][1]]).concat(NOT_IN_GUIDE));
