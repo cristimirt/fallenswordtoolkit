@@ -31,6 +31,7 @@ const SECTIONS = [
     'Point at a medal on a profile or the Medal Collection page to see what it has rewarded and the most it can.',
   ]],
   ['Bestiary progress in the action list', [
+    'The Scout Tower report shows, under every titan’s name, its level and the same: a tick when its entry is finished, the kills still needed, or New.',
     'The kills still needed to finish a creature’s Bestiary entry, next to its name; point at it for the kills so far and the next stage. Kills count as you fight, Doubler included, and are checked against the Bestiary every 10 seconds.',
   ]],
   ['Break down', [

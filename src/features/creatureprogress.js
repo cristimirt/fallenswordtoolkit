@@ -1,4 +1,5 @@
 import { withFst } from '../core/game.js';
+import { TITAN_LEVELS } from '../data/creatures.js';
 import { loadSettings } from '../core/settings.js';
 import { $, esc } from '../core/util.js';
 
@@ -67,8 +68,47 @@ function describe(e) {
   return { text: left ? fmt(left) : '✓', tip: lines.join('<br>') };
 }
 
+// the Scout Tower's report (Guild Manager > Scout Tower): the same badge under the picture of every titan, found by the picture's
+// name (what the Bestiary calls its image), else by the titan's name
+function initScoutTower() {
+  const imgs = Array.from(document.querySelectorAll('#tab-content img[src*="/creatures/"]'));
+  if (!imgs.length) return;
+  const style = document.createElement('style');
+  style.textContent = '.fsbScout{margin-top:2px;text-align:center;}.fsbScoutLvl{font-size:11px;font-weight:bold;color:#3b2a14;}.fsbScoutLvl.none{opacity:.55;cursor:help;}.fsbCrProg.scout{display:block;margin-top:2px;font-size:11px;font-weight:bold;color:#7a4a00;cursor:help;}.fsbCrProg.scout.done{color:#2f7a1a;}.fsbCrProg.scout.new{color:#1f4f99;}';
+  document.head.appendChild(style);
+  load().then(() => {
+    if (!entries) return;
+    const byImage = new Map();
+    entries.forEach((e) => { if (e.image) byImage.set(e.image, e); });
+    imgs.forEach((img) => {
+      const key = (/\/creatures\/([^/.]+)\./.exec(img.getAttribute('src')) || [])[1];
+      const name = img.getAttribute('title') || img.getAttribute('oldtitle') || img.alt || '';
+      const entry = byImage.get(key) || byName(name);
+      const level = (entry && entry.level) || TITAN_LEVELS.get(name) || 0;
+      const d = describe(entry);
+      const box = document.createElement('div');
+      box.className = 'fsbScout';
+      // the level is the Bestiary's, else the Guide's (data/creatures.js)
+      box.innerHTML = '<div class="fsbScoutLvl' + (level ? '' : ' none') + '"' + (level ? '' : ' title="This titan is not in the level list yet"') + '>' + (level ? 'Level ' + fmt(level) : 'Level ?') + '</div>';
+      const badge = document.createElement('span');
+      badge.className = 'fsbCrProg scout tip-static' + (d.text === '✓' ? ' done' : d.text === 'New' ? ' new' : '');
+      badge.textContent = d.text === '✓' || d.text === 'New' ? d.text : d.text + ' to go';
+      badge.setAttribute('data-tipped', d.tip);
+      box.appendChild(badge);
+      // under the name, which another script writes after the picture
+      const cell = img.closest('td');
+      cell.appendChild(box);
+      // (the name may come after this: it is kept last for the first seconds)
+      const keep = new MutationObserver(() => { if (box.nextSibling) cell.appendChild(box); });
+      keep.observe(cell, { childList: true });
+      setTimeout(() => keep.disconnect(), 8000);
+    });
+  });
+}
+
 export function initCreatureProgress() {
   if (!loadSettings().creatureProgress) return;
+  if (/subcmd=scouttower/.test(location.search)) { initScoutTower(); return; }
   const style = document.createElement('style');
   style.textContent = '#actionList .fsbCrProg{margin-left:6px !important;font-size:10px !important;font-weight:bold;color:#7a4a00;cursor:help;white-space:nowrap;}' +
     '#actionList .fsbCrProg.done{color:#2f7a1a;}#actionList .fsbCrProg.new{color:#1f4f99;}';
