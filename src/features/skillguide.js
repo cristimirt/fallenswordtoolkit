@@ -1,5 +1,6 @@
 import { readItemTips } from '../core/itemtips.js';
 import { guideUrl, wikiUrl } from '../core/links.js';
+import { effect } from '../core/skilleffect.js';
 import { loadSettings, recall, remember } from '../core/settings.js';
 import { toggleHtml, useToggleStyle } from '../core/toggle.js';
 import { $, esc } from '../core/util.js';
@@ -57,17 +58,6 @@ function joinYears(list) {
 }
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 const num = (v) => (v === '' || v == null ? null : Math.max(0, parseFloat(v)) || 0);
-const fmt = (n) => String(Math.round(n * 1000) / 1000);
-
-// "+0.1% chance per point to ..." -> { v: 0.1, unit: '%' }; null when the skill has no plain per point value
-export function perPoint(descHtml) {
-  const t = descHtml.replace(/<[^>]+>/g, '');
-  if (/\bevery\b|\bper \d+ points|\bper 50\b/i.test(t)) return null;
-  let m = t.match(/([+-]?\d+(?:\.\d+)?)(%| ?seconds?|s)?\s*(?:[a-z' ]{0,30}?)[, ]*per point/i);
-  if (!m) m = t.match(/^([+-]?\d+(?:\.\d+)?)(%)/);
-  return m ? { v: parseFloat(m[1]), unit: (m[2] || '').trim() === 's' ? ' s' : (m[2] || '').replace(/^ ?seconds?$/i, ' s') } : null;
-}
-export const bonus = (pp, level) => (pp ? (pp.v * level >= 0 && pp.v > 0 ? '+' : '') + fmt(pp.v * level) + pp.unit : '');
 
 // the highest level of a skill in a composed potion at a composing level; null = not yet possible
 function composeMax(c, lvl) {
@@ -96,7 +86,7 @@ export function initSkillGuide() {
     skills.push({ id, name, desc: 'Unreleased. Only listed in the Auction House\'s "Grants Buff" filter.', unreleased: true });
   });
   const byName = new Map(skills.map((s) => [norm(s.name), s]));
-  skills.forEach((s) => { s.pp = perPoint(s.desc); s.potions = []; s.comp = COMPOSE[s.name] || null; s.type = -1; s.learn = false; s.rec = false; s.lr = LEARN[s.id] || null; });
+  skills.forEach((s) => { s.potions = []; s.comp = COMPOSE[s.name] || null; s.type = -1; s.learn = false; s.rec = false; s.lr = LEARN[s.id] || null; });
   const byId = new Map(skills.map((s) => [s.id, s]));
   POTIONS.forEach((p) => p[3].forEach((b) => { const s = byName.get(norm(b[0])); if (s) s.potions.push({ id: p[0], name: p[1], rar: p[2], lvl: b[1], min: b[2], src: p[4] }); }));
   skills.forEach((s) => s.potions.sort((a, b) => b.lvl - a.lvl || a.name.localeCompare(b.name)));
@@ -151,7 +141,7 @@ export function initSkillGuide() {
       '#fsbSg .sgPot img{flex:none;width:24px;height:36px;border-radius:2px;background:#2e261c;}#fsbSg .sgPot .sgNoIc{flex:none;width:24px;height:36px;border-radius:2px;background:#d9b774;}' +
       '#fsbSg .sgAh:not(.on){display:none !important;}' +
       '#fsbSg .sgPotT{min-width:0;flex:1;}#fsbSg .sgPotT a{font-weight:600;cursor:default;text-decoration:none;}#fsbSg .sgPotT small{display:block;color:#6b5230;font-size:11px;}' +
-      '#fsbSg .sgPotL{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}#fsbSg .sgPotL small{display:block;color:#6b5230;font-size:11px;}' +
+      '#fsbSg .sgPotL{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}#fsbSg .sgPotL .sgSimv{display:block;white-space:normal;max-width:250px;margin-left:auto;}#fsbSg .sgPotL small{display:block;color:#6b5230;font-size:11px;}' +
       '#fsbSg .sgNone{padding:20px;text-align:center;color:#6b5230;}';
     document.head.appendChild(el);
     useToggleStyle();
@@ -221,7 +211,7 @@ export function initSkillGuide() {
     const tip = p.id ? ' class="tip-dynamic" data-tipped="' + esc('fetchitem.php?item_id=' + p.id + '&inv_id=-1&t=2&p=-1') + '"' : '';
     const ss = p.src.slice().sort((a, b) => KIND_ORDER.indexOf(a[0]) - KIND_ORDER.indexOf(b[0]));
     const srcs = joinYears(ss.filter((x) => x[0] === 'chest').map(sourceText)).concat(ss.filter((x) => x[0] !== 'chest').map(sourceText));
-    const b = s.pp ? bonus(s.pp, p.lvl) : '';
+    const b = effect(s.name, s.desc, p.lvl);
     return '<div class="sgPot">' + (p.id ? '<img' + tip + ' src="' + CDN + 'items/' + p.id + '.gif" alt="" loading="lazy">' : '<span class="sgNoIc"></span>') +
       '<div class="sgPotT"><a' + tip + ' style="color:' + (LIGHT[p.rar] || '#3b2a14') + '">' + esc(p.name) + '</a>' + lk(wikiUrl(p.name), 'Wiki', 'Wiki page of ' + p.name) + (p.id ? lk(guideUrl('item', p.id), 'Guide', 'Guide page of ' + p.name) : '') + (p.id ? ahLink(p) : '') + '<small>' + (srcs.length ? esc(srcs.join(' · ')) : 'Source not known') + '</small></div>' +
       '<div class="sgPotL"><b>Level ' + p.lvl + '</b> <button type="button" class="sgLk sgSim' + (simBy.get(s.id) === p.lvl ? ' on' : '') + '" data-id="' + s.id + '" data-lvl="' + p.lvl + '" title="Simulate this skill at level ' + p.lvl + '">Simulate</button>' + (b ? ' <span class="sgSimv">' + esc(b) + '</span>' : '') + '<small>' + p.min + ' min</small></div></div>';
@@ -238,13 +228,13 @@ export function initSkillGuide() {
     const c = s.comp;
     let sim = '';
     const lv = simBy.has(s.id) ? simBy.get(s.id) : st.lvl; // the level of the Simulate button next to a potion, else the one of the box on top
-    if (lv != null && !s.unreleased) sim += s.pp ? '<div class="sgLine">At skill level <b>' + lv + '</b>: <span class="sgSimv">' + esc(bonus(s.pp, lv)) + '</span></div>' : '<div class="sgLine">At skill level <b>' + lv + '</b>: this skill has no simple bonus per point.</div>';
+    if (lv != null && !s.unreleased) { const e = effect(s.name, s.desc, lv); sim += '<div class="sgLine">At skill level <b>' + lv + '</b>: ' + (e ? '<span class="sgSimv">' + esc(e) + '</span>' : 'this skill has no simple bonus per point.') + '</div>'; }
     let comp = '';
     if (c) {
       comp = '<div class="sgLine">Composed potions: from composing level <b>' + c[0] + '</b>, up to skill level <b>' + c[3] + '</b>' + (c[2] > c[0] ? ' (the maximum is reached at composing level ' + c[2] + ')' : '') + '.';
       if (st.clvl != null) {
         const m = composeMax(c, st.clvl);
-        comp += m == null ? ' <span class="sgNo">At composing level ' + st.clvl + ' it cannot be used yet.</span>' : ' At composing level <b>' + st.clvl + '</b>: up to skill level <span class="sgSimv">' + m + '</span>' + (s.pp ? ' (<span class="sgSimv">' + esc(bonus(s.pp, m)) + '</span>)' : '') + '.';
+        comp += m == null ? ' <span class="sgNo">At composing level ' + st.clvl + ' it cannot be used yet.</span>' : ' At composing level <b>' + st.clvl + '</b>: up to skill level <span class="sgSimv">' + m + '</span>' + (effect(s.name, s.desc, m) ? ' (<span class="sgSimv">' + esc(effect(s.name, s.desc, m)) + '</span>)' : '') + '.';
       }
       comp += '</div>';
     }
