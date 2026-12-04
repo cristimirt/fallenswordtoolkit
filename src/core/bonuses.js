@@ -109,6 +109,8 @@ export const WAITING_BUFFS = [
   'Defensive Aura', 'Layered Armor', // every item's own stats
   'Empower', 'Bastion', 'Critical Strike', 'Degrade', 'Reinforce', 'Retaliate', 'Righteous', 'Riposte', 'Sharpen', 'Side Step', 'Stalker', 'Undermine', // enhancements
   'Mighty Vigor', // the level of what you can wear
+  'Perfect Fit', 'Tough as Nails', // all stats with complete sets only; part of Armor added to HP
+  'Croak', 'Greed', 'Cloudy Crafter', 'Master Caster', // enhancement limits
 ];
 const key = (name) => String(name).toLowerCase().replace(/[^a-z0-9]/g, '');
 const BASE_KEYS = new Set(BASE_BUFFS.map((x) => key(x[0])));

@@ -3,7 +3,7 @@ import { loadSkills, skillIcon, skillList } from '../core/buffs.js';
 import { ENHANCEMENTS } from '../core/enhancements.js';
 import { withFst } from '../core/game.js';
 import { $, esc } from '../core/util.js';
-import { bonus as atLevel, perPoint } from './skillguide.js';
+import { effect as effectAt } from '../core/skilleffect.js';
 
 // ---------------------------------------------------------------- loadout builder: what is added to the totals
 // The switches "Base stats", "Guild structures", "Guild relics" and "Guild achievements", and the buffs you add, each at a level: "Add
@@ -208,8 +208,8 @@ export function createBonuses(g) {
 
   // ---------- the panel with every buff ----------
   const effect = (skill, level) => {
-    const pp = level ? perPoint(skill.desc) : null;
-    return pp ? 'At level ' + g.num(level) + ': <span class="gbAt">' + esc(atLevel(pp, level)) + '</span>' : '';
+    const at = level ? effectAt(skill.name, skill.desc, level) : '';
+    return at ? 'At level ' + g.num(level) + ': <span class="gbAt">' + esc(at) + '</span>' : '';
   };
   function buffRow(skill) {
     const mine = on.buffs[skill.name];
