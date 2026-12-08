@@ -31,8 +31,11 @@ import { initQuickBuffPopup } from './features/quickbuff.js';
 import { initFstTab, installSettingsui } from './features/settingsui.js';
 import { initSidebarWidgets } from './features/sidebars.js';
 import { initWikiButton } from './features/wiki.js';
+import { initWikiSim } from './features/wikisim.js';
 
 export default function start(ctx) {
+  // on the wiki only its own tool runs: everything below is for game pages
+  if (location.hostname === 'wiki.fallensword.com') { initWikiSim(); return; }
   // www.fallensword.com and fallensword.com keep separate browser storage (settings, locks, logs): stay on the one without www
   if (location.hostname === 'www.fallensword.com') { location.replace(location.href.replace('//www.', '//')); return; }
   if (!$) return; // a page without jQuery is not a game page

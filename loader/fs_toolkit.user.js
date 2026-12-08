@@ -3,12 +3,12 @@
 // @namespace    https://cristimirt.github.io/fallenswordtoolkit/
 // @description  A better backpack, Guild Store, Loyalty page and Skills Guide for Fallen Sword, plus break down, Quick Buff, searchable markets and a Path Finder.
 // @author       Aurik16
-// @version      1.0.0
+// @version      1.1.0
 // @include      https://www.fallensword.com/*
 // @include      https://fallensword.com/*
+// @include      https://wiki.fallensword.com/*
 // @include      https://cristimirt.github.io/fallenswordtoolkit/*
 // @exclude      https://forum.fallensword.com/*
-// @exclude      https://wiki.fallensword.com/*
 // @exclude      https://www.fallensword.com/app.php*
 // @exclude      https://www.fallensword.com/fetchdata.php*
 // @downloadURL  https://cristimirt.github.io/fallenswordtoolkit/fs_toolkit.user.js
