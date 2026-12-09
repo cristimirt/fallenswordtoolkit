@@ -20,7 +20,7 @@ export function initPathfinder() {
     portals: recall('pathfinderPortals') !== '0', // on unless switched off
     mode: 'name', // 'name' or 'level'
     router: null, loadError: '', loading: false,
-    here: null, hereName: '', tile: null, route: null, planning: false,
+    here: null, hereName: '', tile: null, level: 0, route: null, planning: false,
   };
   let panel = null;
   let timer = 0;
@@ -71,14 +71,14 @@ export function initPathfinder() {
       if (!p || !p.location) return null;
       let name = '';
       try { name = window.GameData.realm().name || ''; } catch (e) { /* not known yet */ }
-      return { realmId: p.realm_id, masterId: p.master_realm_id, x: p.location.x, y: p.location.y, name };
+      return { realmId: p.realm_id, masterId: p.master_realm_id, x: p.location.x, y: p.location.y, name, level: +p.level || 0 };
     } catch (e) { return null; }
   }
   function recompute() {
     pf.route = null;
     const { router, dest, here, tile } = pf;
     if (!router || !dest || !here || !router.byName[dest] || here.name === dest) return;
-    pf.route = router.findRoute(here.name, dest, tile, { portals: pf.portals, waysOnly: pf.waysOnly });
+    pf.route = router.findRoute(here.name, dest, tile, { portals: pf.portals, waysOnly: pf.waysOnly, maxLevel: pf.level }); // only maps of the player's level or lower
   }
   const later = (ms, fn) => { clearTimeout(settle); settle = setTimeout(fn, ms); };
   function tick() {
@@ -89,7 +89,9 @@ export function initPathfinder() {
     const tile = [game.x, game.y];
     const moved = !pf.tile || pf.tile[0] !== tile[0] || pf.tile[1] !== tile[1];
     pf.tile = tile;
-    if (key !== hereKey) {
+    const levelUp = game.level !== pf.level; // a new level may open maps that were closed
+    pf.level = game.level;
+    if (key !== hereKey || levelUp) {
       hereKey = key;
       pf.here = area;
       pf.hereName = game.name;
@@ -374,6 +376,7 @@ export function initPathfinder() {
       h = '<div class="pfMsg pfErr">“' + esc(pf.dest) + '” is not in the map data.</div>';
     } else {
       h = '<div class="pfDest">Going to <b>' + esc(to.name) + '</b>' + wikiLink(to.name) + ' <span>Lv ' + to.level + '</span></div>';
+      const tooHigh = pf.level > 0 && to.level > pf.level;
       const first = pf.route && pf.route[0];
       if (!pf.here) {
         h += '<div class="pfMsg">Your current area is not in the map data' + (pf.hereName ? ' (' + esc(pf.hereName) + ')' : '') + '.</div>';
@@ -381,8 +384,10 @@ export function initPathfinder() {
         h += '<div class="pfDone">You have arrived.</div>';
       } else if (pf.planning) {
         h += '<div class="pfMsg">Working out the way…</div>';
+      } else if (!first && tooHigh) {
+        h += '<div class="pfMsg pfErr">' + esc(to.name) + ' needs level ' + to.level + ' and you are level ' + pf.level + '.</div>';
       } else if (!first) {
-        h += '<div class="pfMsg pfErr">No known way from <b>' + esc(pf.here.name) + '</b> in this data.</div>';
+        h += '<div class="pfMsg pfErr">No known way from <b>' + esc(pf.here.name) + '</b> in this data' + (pf.level > 0 ? ' for maps up to your level (' + pf.level + ')' : '') + '.</div>';
       } else {
         const walk = liveWalk(first, pf.tile);
         const stamina = Math.max(0, Math.round(pf.route.total - first.walk + walk));
