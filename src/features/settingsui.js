@@ -148,6 +148,8 @@ export const part = {
     '<div class="bpSetH">World map</div>' +
     sw('fstBreakBtn', v.breakBtn, 'Quick Breakdown Button', 'A small hammer next to the loot you get from creatures in the action list: it breaks the item down instead of destroying it. Shown from the next page load.') +
     sw('fstCreatureProgress', v.creatureProgress, 'Bestiary progress in the action list and the Scout Tower', 'Under every titan on the Scout Tower report, its level and a tick when its Bestiary entry is finished, the kills still needed, or New. Next to every creature in the action list: how many more kills finish its Bestiary entry (a tick when it is finished, &quot;New&quot; when it is not in the Bestiary yet). Point at it for the kills so far and the next stage. Every win counts at once (times the Doubler or the Titan Doubler, when active), and the Bestiary is read again every 10 seconds while you fight. Shown from the next page load.') +
+    sw('fstRowGuard', v.rowGuard, 'Attack only from the icon', 'In the action list, a click on a creature&#39;s row, anywhere but on its icons, does not attack: only the attack icon does. Off: the game&#39;s own behaviour, where a click anywhere on the row attacks. The icon that a click on the row would use is lit while the pointer is on it. Applies at once.') +
+    sw('fstRowView', v.rowView, 'View info when clicking the row', 'In the action list, a click on a creature&#39;s row, anywhere but on its icons, looks at the creature (the View info icon) instead of attacking, and that icon is lit while the pointer is on the row. Goes before the switch above. Applies at once.') +
     sw('fstWikiBtn', v.wikiBtn, 'Map Wiki button', 'A &quot;W&quot; button on the world page that opens the wiki page of the map you are on. Shown from the next page load.') +
     sw('fstFootprints', v.footprints, 'Remember Footprints', 'The game&#39;s Footprints button on the world page stays on after you reload the page, and the tiles it marked are kept for each map and put back. Pressing the button clears them, as in the game. Takes effect on the next page load.'),
   pf: (v) =>
@@ -184,6 +186,8 @@ const readOthers = (was) => ({
   breakBtn: chk('fstBreakBtn', was.breakBtn),
   creatureProgress: chk('fstCreatureProgress', was.creatureProgress),
   wikiBtn: chk('fstWikiBtn', was.wikiBtn),
+  rowGuard: chk('fstRowGuard', was.rowGuard),
+  rowView: chk('fstRowView', was.rowView),
   pfEnabled: chk('fstPfOn', was.pfEnabled),
   mapTips: chk('fstMapTips', was.mapTips),
   portalSearch: chk('fstPortalSearch', was.portalSearch),
