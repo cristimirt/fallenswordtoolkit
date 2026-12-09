@@ -8,7 +8,8 @@ import { loadSettings } from '../core/settings.js';
 //   rowGuard on: such a click does nothing: only the attack icon attacks
 //   both off:    the game's own behaviour, the row attacks
 // The game lights up the row's attack icon while the pointer is on the row (it puts hcs-state-hover on the row's header and on the
-// icon, hcs-state-active while the button is down); here the icon that a click would use is lit instead, or none.
+// icon, hcs-state-active while the button is down); here the icon that a click would use is lit instead, or none. While the pointer
+// is on one of the row's icons, only that icon is lit.
 const KEEPS = '.verb, .icon, .drop, .discard, .action-button, .bpFrag, .bpUse'; // the row's own icons and our buttons: they do their own thing
 const HEAD = '#actionList li.creature > div.header';
 const STATES = ['hcs-state-hover', 'hcs-state-active'];
@@ -37,7 +38,13 @@ export function initRowGuard() {
   // the lit icon: after the game has lit its own (it does that in its own handlers), the lit state moves to the icon a click would use
   const light = (e) => {
     const t = e.target;
-    if (!t.closest || !t.closest(HEAD) || t.closest('.verb')) return;
+    if (!t.closest || !t.closest(HEAD)) return;
+    // the pointer is on one of the row's icons: only that icon is lit, not the row's default one (nor the one a row click would use)
+    const verb = t.closest('.verbs a');
+    if (verb) {
+      if (e.type === 'mouseover') setTimeout(() => verb.closest(HEAD).querySelectorAll('.verbs a').forEach((a) => a.classList.toggle('hcs-state-hover', a === verb)), 0);
+      return;
+    }
     const m = mode();
     if (m === 'attack') return;
     const head = t.closest(HEAD);
