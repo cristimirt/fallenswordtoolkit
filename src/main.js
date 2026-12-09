@@ -23,6 +23,7 @@ import { initMasterMap } from './features/mastermap.js';
 import { initSkillGuide } from './features/skillguide.js';
 import { initAuctionHouse, initBuffMarket } from './features/markets.js';
 import { initPathfinder } from './features/pathfinder.js';
+import { initRowGuard } from './features/rowguard.js';
 import { initPortalSearch } from './features/portalsearch.js';
 import { initCombatSets } from './features/combatsets.js';
 import { initGearBuilder } from './features/gearbuilder.js';
@@ -58,6 +59,7 @@ export default function start(ctx) {
   initComposeGold();
   initSkillGuide();
   initPathfinder();
+  initRowGuard();
   initPortalSearch();
   initGearBuilder();
   initCombatSets();
