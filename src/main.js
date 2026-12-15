@@ -19,6 +19,7 @@ import { initBazaar } from './features/bazaar.js';
 import { initComposeGold } from './features/composegold.js';
 import { initArenaShop } from './features/arenashop.js';
 import { initLoyalty } from './features/loyalty.js';
+import { initMessaging } from './features/messaging.js';
 import { initMasterMap } from './features/mastermap.js';
 import { initSkillGuide } from './features/skillguide.js';
 import { initAuctionHouse, initBuffMarket } from './features/markets.js';
@@ -54,6 +55,7 @@ export default function start(ctx) {
   initNotifications();
   initGuildStore();
   initLoyalty();
+  initMessaging();
   initArenaShop();
   initBazaar();
   initComposeGold();

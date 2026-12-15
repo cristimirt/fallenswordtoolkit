@@ -8,7 +8,7 @@ import { $, esc } from '../core/util.js';
 // ---------------------------------------------------------------- all blueprints in one list
 // The Inventing page shows blueprints in folders, ten to a page. This adds a second view of the same page: every blueprint of every
 // folder in one list, with search (name, ingredient), filters, sorting, what you have of each ingredient, inventing and moving.
-// What a blueprint needs and makes never changes, so it is read once (its page and the item tooltips) and kept (FSB_blueprints).
+// What a blueprint needs and makes never changes, so it is read once (its page and the item tooltips) and kept (FST_blueprints).
 // On later visits only the folders and your backpack and components are read; the blueprints that then look ready are checked on
 // their own page, because the game does not count items that are worn or guild tagged.
 const CACHE_KEY = 'blueprints';

@@ -26,7 +26,7 @@ const CDN = () => (window.HCS && window.HCS.defines && window.HCS.defines.cdn) |
 const FOLDER_ON = 'https://cdn2.fallensword.com/ui/misc/folder_on.png';
 const FOLDER_OFF = 'https://cdn2.fallensword.com/ui/misc/folder.png';
 // the same switch as the game's own Filters button, so it is open or closed in both
-const FILTERS_KEY = 'hcs.backpack.filtersOpen';
+const FILTERS_KEY = 'filtersOpen';
 const DROP_LIMIT = 250; // the game's limit for destroying at once
 
 const SCROLLBAR = (s) =>
@@ -87,8 +87,8 @@ function ensureStyle() {
   useToggleStyle();
 }
 
-const filtersOpen = () => { try { return localStorage.getItem(FILTERS_KEY) === '1'; } catch (e) { return false; } };
-const setFiltersOpen = (on) => { try { localStorage.setItem(FILTERS_KEY, on ? '1' : '0'); } catch (e) { /* storage unavailable */ } };
+const filtersOpen = () => recall(FILTERS_KEY) === '1';
+const setFiltersOpen = (on) => remember(FILTERS_KEY, on ? '1' : '0');
 
 // whether the player has the game's rarity pips on: the profile page's backpack knows, and it is remembered from there
 const rarityBorders = () => {

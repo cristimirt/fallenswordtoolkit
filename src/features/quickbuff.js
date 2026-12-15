@@ -1,12 +1,12 @@
 import { withFst } from '../core/game.js';
-import { FSB, loadSettings } from '../core/settings.js';
+import { loadSettings, recall, remember } from '../core/settings.js';
 
 // ---------------------------------------------------------------- quick buff pop-up (every page)
 // The game opens Quick Buff in a separate browser window through openWindow(url, name, width, height, features), from links like
 // javascript:openWindow('index.php?fst=..&cmd=quickbuff&t=..', 'fsQuickBuff', 618, 500, ',scrollbars'). Those calls are caught here and
 // the same page is shown in a draggable window on the page instead (an iframe). Every other openWindow call is left alone.
 export function initQuickBuffPopup() {
-  const POS_KEY = FSB + 'qbPos';
+  const POS_KEY = 'qbPos';
   let box = null;
   const css = document.createElement('style');
   css.textContent =
@@ -51,7 +51,7 @@ export function initQuickBuffPopup() {
           head.removeEventListener('pointerup', up);
           head.removeEventListener('pointercancel', up);
           const b = box.getBoundingClientRect();
-          try { localStorage.setItem(POS_KEY, JSON.stringify({ x: b.left, y: b.top })); } catch (err) { /* storage unavailable */ }
+          remember(POS_KEY, JSON.stringify({ x: b.left, y: b.top }));
         };
         head.addEventListener('pointermove', mv);
         head.addEventListener('pointerup', up);
@@ -64,7 +64,7 @@ export function initQuickBuffPopup() {
     if (!f.fsbHooked) { f.fsbHooked = true; f.addEventListener('load', () => { enhanceQuickBuff(f); autoFit(f); }); }
     f.src = url;
     let pos = null;
-    try { pos = JSON.parse(localStorage.getItem(POS_KEY)); } catch (err) { /* ignore */ }
+    try { pos = JSON.parse(recall(POS_KEY)); } catch (err) { /* ignore */ }
     if (pos) place(pos.x, pos.y);
     else place((innerWidth - width) / 2, Math.max(8, (innerHeight - height) / 2 - 20));
   }
@@ -223,11 +223,11 @@ export function initQuickBuffPopup() {
       (outer || checkAll).insertAdjacentElement('afterend', row);
       const sw = row.querySelector('input');
       let on = false;
-      try { on = localStorage.getItem(FSB + 'qbSort') === '1'; } catch (err) { /* ignore */ }
+      on = recall('qbSort') === '1';
       sw.checked = on;
       if (on) sortBuffs(true);
       sw.addEventListener('change', () => {
-        try { localStorage.setItem(FSB + 'qbSort', sw.checked ? '1' : '0'); } catch (err) { /* ignore */ }
+        remember('qbSort', sw.checked ? '1' : '0');
         sortBuffs(sw.checked);
       });
     }

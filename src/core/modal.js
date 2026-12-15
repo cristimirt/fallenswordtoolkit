@@ -4,7 +4,7 @@ import { $, esc } from './util.js';
 // ---------------------------------------------------------------- windows inside the page
 // A window of the toolkit's own on top of the page: a title bar to drag it by, tools next to the close button and a body for
 // its content. They do not block the page or each other: any number can be open, a click brings one to the front, Esc closes
-// the front one, and each remembers where it was left (FSB_win_<id>). The game's dialogs and tooltips show above them.
+// the front one, and each remembers where it was left (FST_win_<id>). The game's dialogs and tooltips show above them.
 
 const Z = 99000; // above the page, below the game's dialogs (raised in CSS) and tooltips
 const wins = []; // the open ones, back to front
