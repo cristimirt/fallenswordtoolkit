@@ -284,25 +284,6 @@ export function openBackpackSettings() {
 // ---------------------------------------------------------------- the FST tab of the preferences page
 // Every setting of the script, in categories. Each change is saved at once (like the tabs of the other scripts), except that
 // turning on the automatic break down first shows how many items would go. Needs the tabs of the game's own preferences page.
-// The Fallen Sword Helper adds its FSH tab after the page loaded, maybe after ours: keep our tab behind it (moved when it shows up).
-function keepAfterFsh(tabs, id) {
-  const nav = $(tabs).find('.ui-tabs-nav')[0];
-  if (!nav) return;
-  const fix = () => {
-    const fsh = nav.querySelector('a[href="#fshSettings"]'), me = nav.querySelector('a[href="#' + id + '"]');
-    if (!fsh || !me) return;
-    const fli = fsh.closest('li'), mli = me.closest('li');
-    if (fli.compareDocumentPosition(mli) & window.Node.DOCUMENT_POSITION_FOLLOWING) return;
-    const act = Array.from(nav.children)[$(tabs).tabs('option', 'active')];
-    fli.after(mli);
-    $(tabs).tabs('refresh');
-    if (act) $(tabs).tabs('option', 'active', Array.from(nav.children).indexOf(act));
-  };
-  fix();
-  const mo = new MutationObserver(fix);
-  mo.observe(nav, { childList: true });
-  setTimeout(() => mo.disconnect(), 30000);
-}
 
 export function initFstTab() {
   if (!/[?&]cmd=settings(&|$)/.test(location.search)) return;
@@ -381,7 +362,6 @@ export function initFstTab() {
     $(tabs).append('<div id="fstSettings"><div class="fstTitle">Fallen Sword Toolkit <small>version ' + esc(info.version) + ', build ' + esc(info.build) + '</small></div><div id="fstBody"></div><div class="fstMsg" id="fstMsg"></div></div>');
     render();
     $(tabs).tabs('refresh');
-    keepAfterFsh(tabs, 'fstSettings');
     // the link "More settings" of the backpack lands here
     if (location.hash === '#fstSettings') $(tabs).tabs('option', 'active', $(tabs).find('.ui-tabs-nav li').index($(tabs).find('a[href="#fstSettings"]').parent()));
   }
@@ -483,6 +463,9 @@ export function initFstTab() {
   const wait = setInterval(() => {
     const tabs = document.getElementById('settingsTabs');
     if (tabs && $(tabs).hasClass('ui-tabs') && $(tabs).find('.ui-tabs-nav').length) {
+      // the Fallen Sword Helper finds its tab by the id the tabs widget gave it (ui-id-9): its tab has to be added first, so ours waits for it
+      // (for 10 seconds at most, in case the helper is not installed)
+      if (!tabs.querySelector('a[href="#fshSettings"]') && ++tries <= 20) return;
       clearInterval(wait);
       if (!document.getElementById('fstSettings')) build(tabs);
     } else if (++tries > 40) clearInterval(wait);
