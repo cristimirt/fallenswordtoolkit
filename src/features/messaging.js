@@ -67,7 +67,7 @@ function loadHistory() {
 }
 // d: 'i' received (w: the sender) or 'o' sent (w is empty; r: the player it was sent to); u: not opened here yet;
 // pending: received messages seen as unread on the page, before they could be added
-const saveHistory = (h) => remember(HISTORY_KEY, JSON.stringify({ v: 3, at: h.at, full: h.full, me: h.me, pending: h.pending.slice(-200), ids: h.ids, msgs: h.msgs.map((m) => ({ k: m.k, d: m.d, w: m.w, t: m.t, x: m.x, u: m.u, r: m.r })) }));
+const saveHistory = (h) => remember(HISTORY_KEY, JSON.stringify({ v: 3, at: h.at, full: h.full, me: h.me, pending: h.pending.slice(-200), ids: h.ids, msgs: h.msgs.map((m) => ({ k: m.k, d: m.d, w: m.w, t: m.t, x: m.x, u: m.u, r: m.r, e: m.e })) }));
 
 // what a page of the game holds: [{ d, w, t, x, u }] and the number of pages. dir: 'i' for received, 'o' for sent
 // src: 'auto' for the list of every message (a row with your own name is a sent one) or 'o' for the sent list (the name is the recipient)
@@ -85,7 +85,8 @@ function readRows(doc, src) {
     const icon = c[0].querySelector('i');
     const link = c[2].querySelector('a');
     const id = link && /player_id=(\d+)/.exec(link.getAttribute('href') || '');
-    rows.push({ src, w: who, id: id ? id[1] : '', t, x, new: !!icon && /fa-envelope(?!-open)/.test(icon.className) });
+    const rep = /reportMsg\(\s*\d+\s*,\s*(\d+)\s*\)/.exec(tr.innerHTML); // only the received list has it: the number of the message, for the report
+    rows.push({ src, w: who, id: id ? id[1] : '', mid: rep ? rep[1] : '', t, x, new: !!icon && /fa-envelope(?!-open)/.test(icon.className) });
   });
   const m = /Page:[\s ]*of[\s ]*(\d+)/.exec(doc.body ? doc.body.textContent : '');
   return { rows, pages: m ? +m[1] : 1 };
@@ -131,7 +132,7 @@ function rebuild(hist, listRows, sentRows) {
     if (seen.has(m.k)) return;
     seen.add(m.k);
     const was = old.get(m.k);
-    if (was) { m.u = was.u || m.u; m.r = was.r; }
+    if (was) { m.u = was.u || m.u; m.r = was.r; m.e = was.e; }
     msgs.push(m);
   });
   const byKey = new Map(msgs.map((m) => [m.k, m]));
@@ -219,6 +220,7 @@ const CSS =
   '.fsbMsgBub{max-width:80%;margin:4px 0;padding:5px 8px;border-radius:8px;line-height:1.35;border:1px solid #20170359;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;}' +
   '.fsbMsgBub.i{background:#fff4d2;border-top-left-radius:2px;}.fsbMsgBub.o{background:#e9b955;margin-left:auto;border-top-right-radius:2px;}' +
   '.fsbMsgBub.u{border-left:4px solid #b00000;}' +
+  '.fsbMsgRep{cursor:pointer;color:#7a5f2e;text-decoration:none;}.fsbMsgRep:hover{color:#b00000;text-decoration:underline;}' +
   '.fsbMsgBub .tm{display:block;margin-top:2px;font-size:10px;color:#6b5320;text-align:right;white-space:normal;}' +
   '.fsbMsgThread mark{background:#ffe066;color:#201703;border-radius:2px;padding:0 1px;}' +
   '.fsbMsgReply{display:flex;gap:6px;padding:6px;border-top:1px solid #20170359;background:#ecd49a;align-items:flex-end;}' +
@@ -431,7 +433,7 @@ export function initMessaging() {
       shown.forEach((m) => {
         const d = dateOf(m.t);
         if (d !== day) { day = d; h += '<div class="fsbMsgDay"><span>' + d + '</span></div>'; }
-        h += '<div class="fsbMsgBub ' + m.d + (m.u ? ' u' : '') + '">' + mark(m.x, q) + '<span class="tm">' + timeOf(m.t) + (m.d === 'o' ? ' · sent' + (m.g ? ' (recipient guessed)' : '') : '') + '</span></div>';
+        h += '<div class="fsbMsgBub ' + m.d + (m.u ? ' u' : '') + '">' + mark(m.x, q) + '<span class="tm">' + timeOf(m.t) + (m.d === 'o' ? ' · sent' + (m.g ? ' (recipient guessed)' : '') : ' · <a class="fsbMsgRep" data-rep="' + attr(m.k) + '" title="Report this message"><i class="fas fa-flag"></i></a>') + '</span></div>';
       });
       th.innerHTML = h || '<div class="fsbMsgEmpty">No message matches.</div>';
       th.scrollTop = th.scrollHeight;
@@ -454,6 +456,8 @@ export function initMessaging() {
       if (changed) { saveHistory(hist); drawBar(); }
     }
     box.addEventListener('click', (e) => {
+      const rep = e.target.closest('[data-rep]');
+      if (rep) { reportMessage(rep.getAttribute('data-rep')); return; }
       const conv = e.target.closest('.fsbMsgConv');
       if (conv) {
         compose(false);
@@ -532,6 +536,45 @@ export function initMessaging() {
     $$('fsbMsgNewSend').addEventListener('click', sendNew);
     $$('fsbMsgNewText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.ctrlKey) { e.preventDefault(); sendNew(); } });
     $$('fsbMsgNewTo').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $$('fsbMsgNewText').focus(); } });
+
+    // the report of the game wants the number of the message; only the received list holds it, so it is read from there (the page where the message should be first) the first time, and kept
+    async function messageNumber(m) {
+      if (m.e) return m.e;
+      const first = hist.msgs.filter((x) => x.d === 'i');
+      let pages = Math.max(1, Math.ceil(first.length / PAGE_SIZE));
+      const guess = Math.floor(first.indexOf(m) / PAGE_SIZE) + 1;
+      const order = [guess, guess - 1, guess + 1];
+      for (let p = 1; p <= pages; p += 1) if (order.indexOf(p) < 0) order.push(p);
+      for (const p of order.filter((q) => q >= 1 && q <= pages).slice(0, 12)) {
+        const got = readRows(await getPage(1, p), 'auto');
+        pages = Math.max(pages, got.pages);
+        got.rows.forEach((row) => {
+          const hit = row.mid && hist.msgs.find((x) => x.d === 'i' && x.k === keyOf('i', row.w, row.t, row.x));
+          if (hit) hit.e = row.mid;
+        });
+        if (m.e) break;
+        await sleep(DELAY);
+      }
+      saveHistory(hist);
+      return m.e || '';
+    }
+    // the same as the report link of the game: its own confirmation, then the page of the report (the game also removes the message from its list)
+    let reporting = false;
+    async function reportMessage(key) {
+      const m = hist.msgs.find((x) => x.k === key), note = $$('fsbMsgNote');
+      if (!m || reporting) return;
+      reporting = true;
+      try {
+        const mid = await messageNumber(m);
+        if (!mid || typeof window.fsConfirm !== 'function') throw new Error('this message could not be found in the list of the game');
+        window.fsConfirm('Are you sure you wish to report this message to The Fallen Sword Team \n\nPlease note false reports will result in your account being suspended or terminated. Once you report this, the log message will be deleted for you, however we will store a copy to review.',
+          () => { window.location = withFst('/index.php?cmd=report&type=2&id=' + mid); });
+      } catch (err) {
+        note.classList.remove('fsbMsgHide');
+        note.innerHTML = '<span class="fsbMsgErr">Not reported: ' + esc(err.message) + '</span>';
+      }
+      reporting = false;
+    }
 
     // ---- reading the pages
     let stop = false;
