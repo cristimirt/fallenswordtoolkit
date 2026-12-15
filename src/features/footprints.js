@@ -4,7 +4,7 @@ import { loadSettings, recall, remember } from '../core/settings.js';
 // The game's Footprints button (GameController.ToggleFootprints) forgets everything when the page is loaded again: that it was on,
 // and the tiles it had marked. The game keeps the marks as a list of tiles on the current map (Realm.footprintTileList, one
 // TileLocation per tile, added by Player._dropFootprint) and starts a new list whenever the button is pressed or the map changes.
-// This keeps the button's state (FSB_footprintsOn) and, per map, the tiles (FSB_footprints: { <map id>: [[x, y], ...] }), and puts
+// This keeps the button's state (FST_footprintsOn) and, per map, the tiles (FST_footprints: { <map id>: [[x, y], ...] }), and puts
 // them back after a reload and when you come back to a map. Pressing the button clears them, as in the game.
 const KEY = 'footprints';
 const MAX_MAPS = 60; // the oldest maps are forgotten beyond this

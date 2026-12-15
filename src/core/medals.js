@@ -4,7 +4,7 @@ import { $ } from './util.js';
 
 // ---------------------------------------------------------------- the medals and what they reward
 // The game describes every medal only on its Medal Collection page (index.php?cmd=profile&subcmd=collection), as JSON in
-// the script tag #mc-data. A copy is kept in the browser (FSB_medals) so that every page has it: it is read from that page
+// the script tag #mc-data. A copy is kept in the browser (FST_medals) so that every page has it: it is read from that page
 // when there is none, and again whenever the page itself is visited. Only what is the same for every player is kept.
 
 const KEY = 'medals';

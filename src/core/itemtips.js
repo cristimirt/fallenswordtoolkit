@@ -4,7 +4,7 @@ import { recall, remember } from './settings.js';
 import { $ } from './util.js';
 
 // Name, type, quality and buffs of items, read from their tooltips (fetchitem.php, the one the game shows on hover). Used by the
-// Loyalty page and the Arena shop. One request at a time, kept in the browser (FSB_loyaltyTips) for 30 days: what shops sell almost
+// Loyalty page and the Arena shop. One request at a time, kept in the browser (FST_loyaltyTips) for 30 days: what shops sell almost
 // never changes.
 const KEY = 'loyaltyTips';
 export const MAX_AGE = 30 * 24 * 3600 * 1000;

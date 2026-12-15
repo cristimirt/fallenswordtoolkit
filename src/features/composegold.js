@@ -14,8 +14,8 @@ import { $, esc } from '../core/util.js';
 // (subcmd=instant...), so its price, which is on the button, is kept for that page to see. Nothing is withdrawn without a
 // button or the switch.
 const MIN_COST = 5000;
-const PENDING = 'FSB_instantPending'; // the Instant Finish that was just sent
-const NOTE = 'FSB_goldNote'; // what to say after the page it was sent from is gone
+const PENDING = 'FST_instantPending'; // the Instant Finish that was just sent
+const NOTE = 'FST_goldNote'; // what to say after the page it was sent from is gone
 const NO_GOLD = /(?=.*\bgold\b)(?=.*(not (have )?enough|insufficient|afford|need|require))/i;
 
 const fmt = (n) => n.toLocaleString('en-US');

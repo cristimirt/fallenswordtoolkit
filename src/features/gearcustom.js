@@ -9,7 +9,7 @@ import { esc } from '../core/util.js';
 // (name, level, rarity, set, and stats or enhancements it must have, with how it would change your totals). It can start empty, from
 // what you wear, from a search result or from a saved loadout; started sets are listed with what they still miss. Saving uses the
 // Loadout Builder's own list: a name that is there already (whatever its capitals) is replaced only after asking. What is being
-// edited is kept in this browser (FSB_gearDraft) until another loadout takes its place. gearbuilder.js makes it with `g`: the window's
+// edited is kept in this browser (FST_gearDraft) until another loadout takes its place. gearbuilder.js makes it with `g`: the window's
 // own drawing helpers and state.
 const DRAFT_KEY = 'gearDraft';
 const FIND_KEY = 'gearFind';

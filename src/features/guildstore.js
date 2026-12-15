@@ -1,7 +1,7 @@
 import { ITEM_TYPES, toggleType, typeButtonsCss, typeButtonsHtml } from '../core/typebuttons.js';
 import { adjustInventoryCount, withFst } from '../core/game.js';
 import { CRAFT_COLORS, RARITIES, norm } from '../core/items.js';
-import { FSB, loadSettings, recall, remember } from '../core/settings.js';
+import { loadSettings, recall, remember } from '../core/settings.js';
 import { toggleHtml, useToggleStyle } from '../core/toggle.js';
 import { $, esc } from '../core/util.js';
 import { fetchBag } from './autobreak.js';
@@ -51,7 +51,7 @@ const plain = (html) => $('<div>').html(html == null ? '' : html).text().replace
 
 export function initGuildStore() {
   if (window.top !== window.self || !loadSettings().guildStore) return;
-  const POS_KEY = FSB + 'gsPos';
+  const POS_KEY = 'gsPos';
   const css = document.createElement('style');
   css.textContent =
     '#fsbGsOv{position:fixed;left:0;top:0;right:0;bottom:0;z-index:99989;background:rgba(10,6,2,.6);}' +
@@ -575,7 +575,7 @@ export function initGuildStore() {
       const up = () => {
         head.removeEventListener('pointermove', mv); head.removeEventListener('pointerup', up); head.removeEventListener('pointercancel', up);
         const b = box.getBoundingClientRect();
-        try { localStorage.setItem(POS_KEY, JSON.stringify({ x: b.left, y: b.top })); } catch (err) { /* storage unavailable */ }
+        remember(POS_KEY, JSON.stringify({ x: b.left, y: b.top }));
       };
       head.addEventListener('pointermove', mv); head.addEventListener('pointerup', up); head.addEventListener('pointercancel', up);
     });
@@ -583,7 +583,7 @@ export function initGuildStore() {
     box.addEventListener('change', onChange);
     box.addEventListener('input', onInput);
     let pos = null;
-    try { pos = JSON.parse(localStorage.getItem(POS_KEY)); } catch (err) { /* ignore */ }
+    try { pos = JSON.parse(recall(POS_KEY)); } catch (err) { /* ignore */ }
     place(pos ? pos.x : (innerWidth - 780) / 2, pos ? pos.y : 40);
     load();
   }
