@@ -22,6 +22,7 @@ const HISTORY_KEY = 'msgHistory3';
 const GUESS_DAYS = 3;
 const VIEW_KEY = 'msgView';
 const REL_KEY = 'msgRel';
+const INFO_KEY = 'msgInfo';
 const REL_AGE = 6 * 3600 * 1000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DATE_RE = /^\s*(\d\d):(\d\d) (\d\d)\/([A-Za-z]{3})\/(\d{4})\s*$/;
@@ -214,12 +215,13 @@ const CSS =
   '.fsbMsgAv.big{width:36px;height:36px;font-size:15px;}' +
   '.fsbMsgHead .nm{font-weight:bold;font-size:13px;color:#201703;}.fsbMsgHead a.nm{text-decoration:underline;cursor:pointer;}.fsbMsgHead .sp{flex:1;}' +
   '.fsbMsgTag{display:inline-block;padding:0 7px;height:15px;line-height:14px;border-radius:8px;border:1px solid #201703;font-size:10px;font-weight:bold;color:#fff;}' +
-  '.fsbMsgTag.ally{background:#3d7a1f;}.fsbMsgTag.enemy{background:#a31515;}.fsbMsgTag.guildie{background:#2a5f9e;}' +
+  '.fsbMsgTag.ally{background:#2a5f9e;}.fsbMsgTag.enemy{background:#a31515;}.fsbMsgTag.guildie{background:#3d7a1f;}' +
   '.fsbMsgThread{flex:1;min-height:0;padding:8px 10px;}' +
   '.fsbMsgDay{text-align:center;margin:7px 0;color:#5a3d00;font-size:10px;}.fsbMsgDay span{background:#e8c56e;border-radius:8px;padding:1px 10px;}' +
   '.fsbMsgBub{max-width:80%;margin:4px 0;padding:5px 8px;border-radius:8px;line-height:1.35;border:1px solid #20170359;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere;}' +
   '.fsbMsgBub.i{background:#fff4d2;border-top-left-radius:2px;}.fsbMsgBub.o{background:#e9b955;margin-left:auto;border-top-right-radius:2px;}' +
   '.fsbMsgBub.u{border-left:4px solid #b00000;}' +
+  '.fsbMsgLink{color:#1a4f9c;text-decoration:underline;word-break:break-all;}' +
   '.fsbMsgRep{cursor:pointer;color:#7a5f2e;text-decoration:none;}.fsbMsgRep:hover{color:#b00000;text-decoration:underline;}' +
   '.fsbMsgBub .tm{display:block;margin-top:2px;font-size:10px;color:#6b5320;text-align:right;white-space:normal;}' +
   '.fsbMsgThread mark{background:#ffe066;color:#201703;border-radius:2px;padding:0 1px;}' +
@@ -246,7 +248,21 @@ const avatarColor = (name) => 'hsl(' + (parseInt(hash(name.toLowerCase()).slice(
 const avatar = (hist, name, big) => '<div class="fsbMsgAv' + (big ? ' big' : '') + '" style="background:' + avatarColor(name || '?') + '">' + esc((name || '?').charAt(0).toUpperCase()) +
   (hist.ids[(name || '').toLowerCase()] ? '<img src="' + AVATAR_URL + hist.ids[name.toLowerCase()] + '.png" alt="" onerror="this.remove()">' : '') + '</div>';
 // text with the matches of a search marked; everything is escaped
+// the text of a message as html: the addresses of web pages are links (new tab); the words searched for are marked
+const URL_RE = /\b(?:https?:\/\/|www\.)[^\s<>"']+/gi;
 function mark(text, q) {
+  let out = '', at = 0, m;
+  URL_RE.lastIndex = 0;
+  while ((m = URL_RE.exec(text))) {
+    const url = m[0].replace(/[.,;:!?)\]]+$/, ''); // the punctuation after an address is not part of it
+    out += markText(text.slice(at, m.index), q);
+    out += '<a class="fsbMsgLink" href="' + attr(/^www\./i.test(url) ? 'https://' + url : url) + '" target="_blank" rel="noopener noreferrer">' + markText(url, q) + '</a>';
+    at = m.index + url.length;
+    URL_RE.lastIndex = at;
+  }
+  return out + markText(text.slice(at), q);
+}
+function markText(text, q) {
   if (!q) return esc(text);
   const lower = text.toLowerCase(), needle = q.toLowerCase();
   let out = '', at = 0;
@@ -320,6 +336,30 @@ export function initMessaging() {
       if ((rel.enemy || []).indexOf(n) >= 0) out.push(['enemy', 'Enemy']);
       if ((rel.guild || []).indexOf(n) >= 0) out.push(['guildie', 'Guildie']);
       return out;
+    }
+    // level and guild of the player: from his profile page, read when his conversation is opened and kept for 6 hours
+    let info = (() => { try { return JSON.parse(recall(INFO_KEY)) || {}; } catch (e) { return {}; } })();
+    const infoBusy = {};
+    async function loadInfo(who) {
+      const n = who.toLowerCase(), pid = hist.ids[n];
+      if (!pid || infoBusy[n] || (info[n] && Date.now() - info[n].at < REL_AGE)) return;
+      infoBusy[n] = true;
+      try {
+        const doc = new DOMParser().parseFromString(await request({ url: withFst('/index.php?cmd=profile&player_id=' + pid), dataType: 'text' }), 'text/html');
+        const root = doc.querySelector('#pCC') || doc;
+        const b = Array.from(root.querySelectorAll('b')).find((x) => /^Level:/i.test(x.textContent.trim()));
+        const td = b && b.closest('td');
+        const lv = td && td.nextElementSibling ? parseInt(td.nextElementSibling.textContent, 10) : 0;
+        const g = Array.from(root.querySelectorAll('a')).map((a) => ({ a, h: a.getAttribute('href') || '' })).find((x) => /subcmd=view/.test(x.h) && /guild_id=\d+/.test(x.h));
+        info[n] = { at: Date.now(), lv: lv || 0, gn: g ? g.a.textContent.trim() : '', gid: g ? /guild_id=(\d+)/.exec(g.h)[1] : '' };
+        const keep = Object.keys(info).sort((x, y) => info[y].at - info[x].at).slice(0, 300); // the newest 300 players
+        const small = {};
+        keep.forEach((k) => { small[k] = info[k]; });
+        info = small;
+        remember(INFO_KEY, JSON.stringify(info));
+      } catch (err) { info[n] = { at: Date.now(), lv: 0, gn: '', gid: '' }; /* nothing is shown (and not kept): the next visit tries again */ }
+      infoBusy[n] = false;
+      if (view.sel === n) draw(true);
     }
     async function loadRelations() {
       if (relBusy || (rel.at && Date.now() - rel.at < REL_AGE)) return;
@@ -422,8 +462,12 @@ export function initMessaging() {
       const all = hist.msgs.filter((m) => m.p.toLowerCase() === c.key).length;
       const pid = hist.ids[c.who.toLowerCase()];
       const nameHtml = c.who ? (pid ? '<a class="nm" href="' + attr(withFst('/index.php?cmd=profile&player_id=' + pid)) + '" title="Open the profile of ' + attr(c.who) + '">' + esc(c.who) + '</a>' : '<span class="nm">' + esc(c.who) + '</span>') : '<span class="nm">Unknown recipient</span>';
+      const inf = info[c.who.toLowerCase()];
+      const infoHtml = inf ? (inf.lv ? '<span class="fsbMsgNote" style="background:none;border:0;padding:0">Level ' + inf.lv + '</span>' : '') +
+        (inf.gn ? '<span class="fsbMsgNote" style="background:none;border:0;padding:0">Guild <a href="' + attr(withFst('/index.php?cmd=guild&subcmd=view&guild_id=' + inf.gid)) + '" title="Open the guild">' + esc(inf.gn) + '</a></span>' : '') : '';
+      if (c.who) loadInfo(c.who);
       const tags = relationsOf(c.who).map((t) => '<span class="fsbMsgTag ' + t[0] + '">' + t[1] + '</span>').join('');
-      head.innerHTML = avatar(hist, c.who, true) + nameHtml + tags + '<span class="fsbMsgNote" style="background:none;border:0;padding:0">' + all + ' message' + (all === 1 ? '' : 's') + '</span><span class="sp"></span>' +
+      head.innerHTML = avatar(hist, c.who, true) + nameHtml + tags + '<span class="fsbMsgNote" style="background:none;border:0;padding:0">' + all + ' message' + (all === 1 ? '' : 's') + '</span>' + infoHtml + '<span class="sp"></span>' +
         '<button type="button" class="mb s" data-markread="1">Mark all read</button>';
       const filteredOut = all - c.msgs.length;
       note.classList.toggle('fsbMsgHide', !filteredOut);
