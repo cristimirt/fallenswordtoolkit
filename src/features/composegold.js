@@ -315,15 +315,15 @@ function onClick(e) {
 }
 
 const SWITCH_CSS =
-  '.fsbAutoW{text-align:center;margin:6px 0 2px;font:12px/1.4 Arial,sans-serif;color:#3b2a14;}' +
+  '.fsbAutoW{text-align:center;margin:6px 0 2px;font:12px/1.4 Arial,sans-serif;color:var(--fst-ink, #3b2a14);}' +
   '.fsbAutoW label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:bold;}' +
   '.fsbAutoW .tg{position:relative;display:inline-block;width:32px;height:16px;flex:none;}' +
   '.fsbAutoW input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1;}' +
-  '.fsbAutoW .trk{position:absolute;inset:0;border-radius:8px;background:#8a7a5c;transition:background .2s;}' +
-  '.fsbAutoW .trk::before{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#f3e6c4;transition:transform .2s;}' +
+  '.fsbAutoW .trk{position:absolute;inset:0;border-radius:8px;background:var(--fst-c8a7a5c, #8a7a5c);transition:background .2s;}' +
+  '.fsbAutoW .trk::before{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--fst-cf3e6c4, #f3e6c4);transition:transform .2s;}' +
   '.fsbAutoW input:checked + .trk{background:#4f8a1f;}' +
   '.fsbAutoW input:checked + .trk::before{transform:translateX(16px);}' +
-  '.fsbAutoW input:focus-visible + .trk{outline:1px dotted #3b2a14;outline-offset:2px;}' +
+  '.fsbAutoW input:focus-visible + .trk{outline:1px dotted var(--fst-ink, #3b2a14);outline-offset:2px;}' +
   '.fsbAutoW span.note{display:block;min-height:0;margin-top:2px;font-size:11px;}';
 
 // under the page's links, whenever the Composing page is shown (the game also swaps it in without loading a new page)

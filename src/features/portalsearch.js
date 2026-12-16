@@ -7,12 +7,12 @@ import { $ } from '../core/util.js';
 // hides rows. The rows stay the game's own, so travelling works as before; nothing here ever clicks one (it costs gold).
 const CSS =
   '#portalDialog .fsbPs{display:flex;align-items:center;gap:8px;margin:0 0 8px;}' +
-  '#portalDialog .fsbPs input{flex:1;min-width:0;box-sizing:border-box;padding:4px 8px;font:inherit;font-size:13px;color:#f3e3b8;background:#1c1006;border:1px solid #8a6a38;border-radius:4px;outline:none;}' +
-  '#portalDialog .fsbPs input:focus{border-color:#e0b252;}' +
-  '#portalDialog .fsbPs input::placeholder{color:#a98a52;}' +
+  '#portalDialog .fsbPs input{flex:1;min-width:0;box-sizing:border-box;padding:4px 8px;font:inherit;font-size:13px;color:var(--fst-cf3e3b8, #f3e3b8);background:var(--fst-c1c1006, #1c1006);border:1px solid var(--fst-edge, #8a6a38);border-radius:4px;outline:none;}' +
+  '#portalDialog .fsbPs input:focus{border-color:var(--fst-ce0b252, #e0b252);}' +
+  '#portalDialog .fsbPs input::placeholder{color:var(--fst-ca98a52, #a98a52);}' +
   '#portalDialog .fsbPs input::-webkit-search-cancel-button{cursor:pointer;}' +
-  '#portalDialog .fsbPs span{flex:none;font-size:12px;color:#c9b07e;white-space:nowrap;}' +
-  '#portalDialog .fsbPsNone{padding:12px 0;text-align:center;color:#c9b07e;}';
+  '#portalDialog .fsbPs span{flex:none;font-size:12px;color:var(--fst-cc9b07e, #c9b07e);white-space:nowrap;}' +
+  '#portalDialog .fsbPsNone{padding:12px 0;text-align:center;color:var(--fst-cc9b07e, #c9b07e);}';
 
 export function matchPortal(query, name, level) {
   const q = query.trim().toLowerCase();

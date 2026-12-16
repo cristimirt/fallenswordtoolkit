@@ -32,12 +32,12 @@ export function initLoyalty() {
     // fixed column widths, so that the table does not move while searching
     'table.fsbLoyTable{table-layout:fixed;}' +
     'td.fsbLoy table.fsbLoyT{max-width:100%;}' +
-    'td.fsbLoy{text-align:left;vertical-align:middle;padding:2px 10px;font:12px/1.35 Arial,sans-serif;color:#3b2a14;}' +
+    'td.fsbLoy{text-align:left;vertical-align:middle;padding:2px 10px;font:12px/1.35 Arial,sans-serif;color:var(--fst-ink, #3b2a14);}' +
     '.fsbLoy b{display:block;font-size:13px;cursor:help;}.fsbLoy small{display:block;opacity:.85;margin-bottom:3px;}' +
     '.fsbLoy .lx{display:block;opacity:.85;}' +
     '.fsbLoy table.fsbLoyT{border-collapse:collapse;font-size:11px;margin-top:2px;}' +
-    '.fsbLoy table.fsbLoyT th{background:#3b2a14;color:#e9d3a0;text-align:left;padding:1px 8px;font-weight:bold;}' +
-    '.fsbLoy table.fsbLoyT td{padding:1px 8px;border-bottom:1px solid #20170333;}' +
+    '.fsbLoy table.fsbLoyT th{background:var(--fst-ink, #3b2a14);color:var(--fst-paper-2, #e9d3a0);text-align:left;padding:1px 8px;font-weight:bold;}' +
+    '.fsbLoy table.fsbLoyT td{padding:1px 8px;border-bottom:1px solid color-mix(in srgb, var(--fst-dark, #201703) 20%, transparent);}' +
     '.fsbLoy table.fsbLoyT td.n{text-align:right;}' +
     '.fsbLoy table.fsbLoyT td.s{white-space:nowrap;}' +
     '.fsbLoy table.fsbLoyT td.s span{display:inline-flex !important;align-items:center;gap:5px;cursor:help;}' +
@@ -73,7 +73,7 @@ export function initLoyalty() {
   function show(it, info) {
     const q = rarityOf(info);
     // the name carries the same tooltip as the icon
-    it.cell.innerHTML = '<b class="tip-dynamic" style="color:' + (PAPER_COLORS[q] || '#3b2a14') + '" data-tipped="' + esc(it.tip) + '">' + esc(info.n) + '</b><small>' + esc([info.t, info.q].filter(Boolean).join(' · ')) + '</small>' +
+    it.cell.innerHTML = '<b class="tip-dynamic" style="color:' + (PAPER_COLORS[q] || 'var(--fst-ink, #3b2a14)') + '" data-tipped="' + esc(it.tip) + '">' + esc(info.n) + '</b><small>' + esc([info.t, info.q].filter(Boolean).join(' · ')) + '</small>' +
       (info.b.length ? '<table class="fsbLoyT"><tr><th>Skill</th><th>Level</th><th>Duration</th></tr>' + info.b.map((b) => '<tr>' + '<td class="s">' + buffTag(b[0], b[1]) + '</td>' + '<td class="n">' + esc(b[1]) + '</td><td class="n">' + esc(b[2]) + '</td></tr>').join('') + '</table>' : '') +
       (extra(info) ? '<span class="lx">' + esc(extra(info)) + '</span>' : '');
   }

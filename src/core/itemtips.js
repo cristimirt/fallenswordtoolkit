@@ -9,7 +9,7 @@ import { $ } from './util.js';
 const KEY = 'loyaltyTips';
 export const MAX_AGE = 30 * 24 * 3600 * 1000;
 // the quality colours (in the order of RARITIES), darker so that they can be read on the paper
-export const PAPER_COLORS = ['#3b2a14', '#007a7a', '#a000a0', '#a87400', '#c00000', '#6a3fb5', '#1a8a1a'];
+export const PAPER_COLORS = ['var(--fst-ink, #3b2a14)', '#007a7a', '#a000a0', '#a87400', '#c00000', '#6a3fb5', '#1a8a1a'];
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // the rarity of an item as an index in RARITIES (-1: not known), from the quality text, or else the colour of its name
 export function rarityOf(info) {

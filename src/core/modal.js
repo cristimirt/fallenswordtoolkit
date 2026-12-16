@@ -11,16 +11,16 @@ const wins = []; // the open ones, back to front
 
 const CSS =
   '.fsbWin{position:fixed;display:flex;flex-direction:column;box-sizing:border-box;max-width:calc(100vw - 8px);max-height:calc(100vh - 8px);' +
-  'background:#d6b277;border:1px solid #20170396;border-radius:4px;box-shadow:0 0 12px #000;overflow:hidden;text-align:left;}' +
-  '.fsbWinBar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;background:#3b2a14;' +
-  'color:#f2ecdf;font:bold 13px Arial,sans-serif;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;}' +
+  'background:var(--fst-cd6b277, #d6b277);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;box-shadow:0 0 12px #000;overflow:hidden;text-align:left;}' +
+  '.fsbWinBar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 10px;background:var(--fst-ink, #3b2a14);' +
+  'color:var(--fst-cf2ecdf, #f2ecdf);font:bold 13px Arial,sans-serif;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;}' +
   '.fsbWinTitle{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}' +
   '.fsbWinTools{display:flex;align-items:center;gap:10px;cursor:default;}' +
-  '.fsbWinTools a{cursor:pointer;font-weight:normal;color:#f2ecdf;text-decoration:underline;}' +
+  '.fsbWinTools a{cursor:pointer;font-weight:normal;color:var(--fst-cf2ecdf, #f2ecdf);text-decoration:underline;}' +
   '.fsbWinTools a:hover,.fsbWinTools button:hover{color:#fff;}' +
-  '.fsbWinTools button{padding:0 3px;border:0;background:none;color:#f2ecdf;font:bold 16px/1 Arial,sans-serif;cursor:pointer;box-shadow:none;}' +
+  '.fsbWinTools button{padding:0 3px;border:0;background:none;color:var(--fst-cf2ecdf, #f2ecdf);font:bold 16px/1 Arial,sans-serif;cursor:pointer;box-shadow:none;}' +
   '.fsbWinTools button.fsbWinX{font-size:20px;}' +
-  '.fsbWinBody{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;color:#201703;font:12px Helvetica,Arial,sans-serif;}' +
+  '.fsbWinBody{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;color:var(--fst-dark, #201703);font:12px Helvetica,Arial,sans-serif;}' +
   // the game's confirm boxes, messages and tooltips show above the windows
   'html[data-fsb-win] .ui-dialog{z-index:100000 !important;}html[data-fsb-win] .ui-widget-overlay{z-index:99995 !important;}' +
   'html[data-fsb-win] .qtip{z-index:100001 !important;}';

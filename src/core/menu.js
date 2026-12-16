@@ -6,16 +6,16 @@ import { $ } from './util.js';
 
 const CSS =
   '.fsbMenu{position:fixed;z-index:99900;box-sizing:border-box;min-width:150px;max-width:280px;max-height:calc(100vh - 8px);overflow-y:auto;' +
-  'margin:0;padding:3px;list-style:none;background:#e8c88e;border:1px solid #20170396;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.55);' +
-  'color:#3b2a14;font:bold 11px Arial,sans-serif;text-align:left;}' +
+  'margin:0;padding:3px;list-style:none;background:var(--fst-paper-3, #e8c88e);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.55);' +
+  'color:var(--fst-ink, #3b2a14);font:bold 11px Arial,sans-serif;text-align:left;}' +
   '.fsbMenu li{display:flex;justify-content:space-between;gap:10px;margin:0;padding:4px 8px;cursor:pointer;border-radius:2px;overflow-wrap:anywhere;}' +
-  '.fsbMenu li:hover,.fsbMenu li:focus,.fsbMenu li.fsbMenuOpen{background:#f6e6bf;outline:none;}' +
-  '.fsbMenu li.fsbMenuLine{height:0;margin:3px 4px;padding:0;border-top:1px solid #8a6a38;cursor:default;}' +
+  '.fsbMenu li:hover,.fsbMenu li:focus,.fsbMenu li.fsbMenuOpen{background:var(--fst-cf6e6bf, #f6e6bf);outline:none;}' +
+  '.fsbMenu li.fsbMenuLine{height:0;margin:3px 4px;padding:0;border-top:1px solid var(--fst-edge, #8a6a38);cursor:default;}' +
   'html[data-fsb-menu] .qtip{display:none !important;}' +
   '.fsbMenu::-webkit-scrollbar{width:9px;}' +
-  '.fsbMenu::-webkit-scrollbar-track{background:#d9b774;border-radius:4px;box-shadow:inset 0 0 2px #20170399;}' +
-  '.fsbMenu::-webkit-scrollbar-thumb{background:#8a6a38;border:1px solid #20170396;border-radius:4px;}' +
-  '.fsbMenu::-webkit-scrollbar-thumb:hover{background:#6b5230;}';
+  '.fsbMenu::-webkit-scrollbar-track{background:var(--fst-gold, #d9b774);border-radius:4px;box-shadow:inset 0 0 2px color-mix(in srgb, var(--fst-dark, #201703) 60%, transparent);}' +
+  '.fsbMenu::-webkit-scrollbar-thumb{background:var(--fst-edge, #8a6a38);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;}' +
+  '.fsbMenu::-webkit-scrollbar-thumb:hover{background:var(--fst-ink-3, #6b5230);}';
 
 let close = null;
 

@@ -21,19 +21,19 @@ const CSS =
   '.bpToggle{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;' +
   // same look as the game's .custombutton (the paper texture is copied from the Clear button at run time, see paintSkin)
   'min-width:26px;height:20px;padding:1px 6px;margin:0 5px 6px 0;vertical-align:middle;cursor:pointer;' +
-  'user-select:none;-webkit-user-select:none;font:12px Helvetica,Arial;color:#201703;' +
-  'background:#cd9e4b repeat-x;border:1px solid #20170396;border-radius:2px;' +
+  'user-select:none;-webkit-user-select:none;font:12px Helvetica,Arial;color:var(--fst-dark, #201703);' +
+  'background:var(--fst-ccd9e4b, #cd9e4b) repeat-x;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:2px;' +
   'box-shadow:0 0 3px 0 #000;}' +
   '.bpToggle:hover{filter:brightness(1.12);}' +
   // the other buttons get the toggles' dark border instead of the game's pale one (the green 'on' keeps its own)
-  '.bpClearAll,.bpSortDir,.bpOrMode,.bpAdvBtn{border:1px solid #20170396;}' +
+  '.bpClearAll,.bpSortDir,.bpOrMode,.bpAdvBtn{border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);}' +
   // dropdowns and inputs: same dark border and glow
-  '.bpDd .bpDdBtn,.bpDd .bpDdList,.bpBuffList{border:1px solid #20170396;box-shadow:0 0 3px 0 #000;}' +
-  '.bpLevelMin,.bpLevelMax{border:1px solid #20170396 !important;box-shadow:0 0 3px 0 #000 !important;}' +
+  '.bpDd .bpDdBtn,.bpDd .bpDdList,.bpBuffList{border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);box-shadow:0 0 3px 0 #000;}' +
+  '.bpLevelMin,.bpLevelMax{border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent) !important;box-shadow:0 0 3px 0 #000 !important;}' +
   '.bpClearAll:hover,.bpSortDir:hover,.bpOrMode:hover,.bpAdvBtn:hover{filter:brightness(1.12);}' +
   '.bpToggle.bp-on{background:#c8dc86;border-color:#4f6f12;}' +
-  '.bpToggle:focus{outline:1px dotted #201703;}' +
-  '.bpDia{display:block;width:11px;height:11px;box-sizing:border-box;border:1px solid #1a1208;' +
+  '.bpToggle:focus{outline:1px dotted var(--fst-dark, #201703);}' +
+  '.bpDia{display:block;width:11px;height:11px;box-sizing:border-box;border:1px solid var(--fst-c1a1208, #1a1208);' +
   'transform:rotate(45deg);}' +
   '.bpRarity{min-width:22px;width:22px;height:20px;padding:0;margin-bottom:6px;}' +
   '.bpRarity .bpDia{width:9px;height:9px;}' +
@@ -41,25 +41,25 @@ const CSS =
   '.bpDd{position:relative;display:inline-block;margin:0 6px 4px 0;vertical-align:middle;}' +
   '.bpDdBtn{box-sizing:border-box;min-width:132px;height:24px;padding:0 6px;display:flex;align-items:center;' +
   'justify-content:space-between;gap:6px;cursor:pointer;user-select:none;-webkit-user-select:none;' +
-  'background:#e8c88e;border:1px solid #6b5230;border-radius:4px;color:#3b2a14;font:bold 11px Arial,sans-serif;}' +
-  '.bpDdBtn:hover,.bpDd.bp-open .bpDdBtn{background:#f0d6a2;border-color:#3b2a14;}' +
-  '.bpDdBtn:focus{outline:1px dotted #3b2a14;}' +
+  'background:var(--fst-paper-3, #e8c88e);border:1px solid var(--fst-ink-3, #6b5230);border-radius:4px;color:var(--fst-ink, #3b2a14);font:bold 11px Arial,sans-serif;}' +
+  '.bpDdBtn:hover,.bpDd.bp-open .bpDdBtn{background:var(--fst-cf0d6a2, #f0d6a2);border-color:var(--fst-ink, #3b2a14);}' +
+  '.bpDdBtn:focus{outline:1px dotted var(--fst-ink, #3b2a14);}' +
   '.bpDdArrow{font-size:9px;opacity:.8;}' +
   '.bpDdList{display:none;position:absolute;left:0;top:100%;margin:2px 0 0;padding:2px;min-width:100%;' +
-  'box-sizing:border-box;list-style:none;background:#e8c88e;border:1px solid #6b5230;border-radius:4px;' +
+  'box-sizing:border-box;list-style:none;background:var(--fst-paper-3, #e8c88e);border:1px solid var(--fst-ink-3, #6b5230);border-radius:4px;' +
   'z-index:60;box-shadow:0 3px 8px rgba(0,0,0,.4);}' +
   '.bpDd.bp-open .bpDdList{display:block;}' +
   '.bpDdList li{display:flex;align-items:center;height:22px;margin:0;padding:0 6px;cursor:pointer;' +
-  'white-space:nowrap;gap:6px;color:#3b2a14;font:bold 11px Arial,sans-serif;}' +
-  '.bpDdList li:hover{background:#f3dfb2;}' +
-  '.bpDdList li.bp-cur{background:#d9b774;}' +
+  'white-space:nowrap;gap:6px;color:var(--fst-ink, #3b2a14);font:bold 11px Arial,sans-serif;}' +
+  '.bpDdList li:hover{background:var(--fst-cf3dfb2, #f3dfb2);}' +
+  '.bpDdList li.bp-cur{background:var(--fst-gold, #d9b774);}' +
   '.bpDim{opacity:.75;}' +
-  '.bpSw{display:inline-block;flex:none;width:11px;height:11px;box-sizing:border-box;border:1px solid #3b2a14;border-radius:2px;}' +
+  '.bpSw{display:inline-block;flex:none;width:11px;height:11px;box-sizing:border-box;border:1px solid var(--fst-ink, #3b2a14);border-radius:2px;}' +
   '.bpHfRow{display:inline-flex;align-items:center;}' +
   // the game draws its hellforge diamonds with CSS too (.item-forge-diamond); same look, own class
   '.bpHfDia{display:inline-block;width:9px;height:9px;margin:0 3px;flex:none;transform:rotate(45deg);' +
-  'background:conic-gradient(from -45deg,#ff8e36 0deg,#ff8e36 90deg,#cc5212 90deg,#cc5212 180deg,#e8681e 180deg,#e8681e 270deg,#ffa75c 270deg,#ffa75c 360deg);' +
-  'box-shadow:0 0 0 1px #000,inset 1px 1px 0 rgba(255,240,210,.3);}';
+  'background:conic-gradient(from -45deg,var(--fst-cff8e36, #ff8e36) 0deg,var(--fst-cff8e36, #ff8e36) 90deg,var(--fst-ccc5212, #cc5212) 90deg,var(--fst-ccc5212, #cc5212) 180deg,var(--fst-ce8681e, #e8681e) 180deg,var(--fst-ce8681e, #e8681e) 270deg,var(--fst-cffa75c, #ffa75c) 270deg,var(--fst-cffa75c, #ffa75c) 360deg);' +
+  'box-shadow:0 0 0 1px #000,inset 1px 1px 0 color-mix(in srgb, var(--fst-cfff0d2, #fff0d2) 30%, transparent);}';
 
 let styled = false;
 function ensurePanelStyle() {

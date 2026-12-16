@@ -46,7 +46,7 @@ function abToast(text) {
   console.log('[Toolkit] ' + text);
   if (!$('#bpAbToastCss').length) {
     $('head').append('<style id="bpAbToastCss">#bpAbToasts{position:fixed;right:16px;bottom:16px;z-index:100001;display:flex;flex-direction:column;gap:6px;pointer-events:none}' +
-      '.bpAbToast{max-width:320px;padding:8px 12px;background:#2b2417;color:#f0e2b8;border:1px solid #6b5a33;border-radius:4px;font:12px Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.6);transition:opacity .4s}</style>');
+      '.bpAbToast{max-width:320px;padding:8px 12px;background:var(--fst-dark-3, #2b2417);color:var(--fst-cf0e2b8, #f0e2b8);border:1px solid var(--fst-c6b5a33, #6b5a33);border-radius:4px;font:12px Arial,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.6);transition:opacity .4s}</style>');
   }
   let box = document.getElementById('bpAbToasts');
   if (!box) { box = document.createElement('div'); box.id = 'bpAbToasts'; document.body.appendChild(box); }

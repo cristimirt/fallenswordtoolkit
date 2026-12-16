@@ -8,7 +8,7 @@ import { $, esc, showInfo } from '../core/util.js';
 
 export const COMPONENTS_CSS =
   '.fsbComp{margin-top:12px;}.fsbComp:empty{display:none;}' +
-  '.fsbCompHead{margin:0 0 6px;padding:3px 8px;background:#cd9e4b;font-weight:bold;text-align:left;}' +
+  '.fsbCompHead{margin:0 0 6px;padding:3px 8px;background:var(--fst-ccd9e4b, #cd9e4b);font-weight:bold;text-align:left;}' +
   '.fsbCompGrid{display:grid;grid-template-columns:repeat(10,28px);justify-content:center;gap:3px;}' +
   '.fsbCompSlot{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:2px;background:var(--item-slot-empty-bg);box-shadow:inset 0 0 0 1px var(--item-slot-empty-edge);}' +
   '.fsbCompSlot.inventory-item-slot{cursor:pointer;}.fsbCompSlot img{display:block;width:20px;height:20px;border:0;}' +

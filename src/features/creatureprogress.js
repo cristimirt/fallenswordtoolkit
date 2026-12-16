@@ -74,7 +74,7 @@ function initScoutTower() {
   const imgs = Array.from(document.querySelectorAll('#tab-content img[src*="/creatures/"]'));
   if (!imgs.length) return;
   const style = document.createElement('style');
-  style.textContent = '.fsbScout{margin-top:2px;text-align:center;}.fsbScoutLvl{font-size:11px;font-weight:bold;color:#3b2a14;}.fsbScoutLvl.none{opacity:.55;cursor:help;}.fsbCrProg.scout{display:block;margin-top:2px;font-size:11px;font-weight:bold;color:#7a4a00;cursor:help;}.fsbCrProg.scout.done{color:#2f7a1a;}.fsbCrProg.scout.new{color:#1f4f99;}';
+  style.textContent = '.fsbScout{margin-top:2px;text-align:center;}.fsbScoutLvl{font-size:11px;font-weight:bold;color:var(--fst-ink, #3b2a14);}.fsbScoutLvl.none{opacity:.55;cursor:help;}.fsbCrProg.scout{display:block;margin-top:2px;font-size:11px;font-weight:bold;color:var(--fst-c7a4a00, #7a4a00);cursor:help;}.fsbCrProg.scout.done{color:#2f7a1a;}.fsbCrProg.scout.new{color:#1f4f99;}';
   document.head.appendChild(style);
   load().then(() => {
     if (!entries) return;
@@ -110,7 +110,7 @@ export function initCreatureProgress() {
   if (!loadSettings().creatureProgress) return;
   if (/subcmd=scouttower/.test(location.search)) { initScoutTower(); return; }
   const style = document.createElement('style');
-  style.textContent = '#actionList .fsbCrProg{margin-left:6px !important;font-size:10px !important;font-weight:bold;color:#7a4a00;cursor:help;white-space:nowrap;}' +
+  style.textContent = '#actionList .fsbCrProg{margin-left:6px !important;font-size:10px !important;font-weight:bold;color:var(--fst-c7a4a00, #7a4a00);cursor:help;white-space:nowrap;}' +
     '#actionList .fsbCrProg.done{color:#2f7a1a;}#actionList .fsbCrProg.new{color:#1f4f99;}';
   document.head.appendChild(style);
 

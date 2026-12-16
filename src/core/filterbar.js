@@ -3,8 +3,8 @@ import { toggleType, typeButtonsCss, typeButtonsHtml } from './typebuttons.js';
 // The search box and the item type buttons over a shop's items (Arena Token Shop, PvP Ladder rewards, Loyalty rewards).
 export const FILTER_CSS =
   '.fsbArBar{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0 14px;}' +
-  '.fsbArBar input{width:260px;max-width:90%;box-sizing:border-box;height:24px;padding:0 8px;background:#e8c88e;border:1px solid #20170396;border-radius:4px;box-shadow:0 0 3px 0 #000;color:#3b2a14;font:bold 12px Arial,sans-serif;}' +
-  '.fsbArBar input:hover,.fsbArBar input:focus{background:#f0d6a2;border-color:#3b2a14;outline:none;}' +
+  '.fsbArBar input{width:260px;max-width:90%;box-sizing:border-box;height:24px;padding:0 8px;background:var(--fst-paper-3, #e8c88e);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;box-shadow:0 0 3px 0 #000;color:var(--fst-ink, #3b2a14);font:bold 12px Arial,sans-serif;}' +
+  '.fsbArBar input:hover,.fsbArBar input:focus{background:var(--fst-cf0d6a2, #f0d6a2);border-color:var(--fst-ink, #3b2a14);outline:none;}' +
   '.fsbArBar .gsTypes{display:flex;justify-content:center;}' + typeButtonsCss('.fsbArBar') +
   '.fsbArNone{display:none;text-align:center;padding:10px;font:italic 12px Arial,sans-serif;}';
 

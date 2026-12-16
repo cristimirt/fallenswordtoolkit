@@ -1,6 +1,7 @@
 // Entry point of the bundle. The loader (the small userscript in Tampermonkey) imports this file and calls the default
 // export: ctx = { build, base, manifest, gmInfo }. It must only run once per page; the loader makes sure of that.
 import { setInfo } from './core/info.js';
+import { applyTheme } from './core/theme.js';
 import { initMedalData } from './core/medals.js';
 import { initMedalTips } from './features/medaltips.js';
 import { initBestiary } from './features/bestiary.js';
@@ -42,6 +43,7 @@ export default function start(ctx) {
   if (location.hostname === 'www.fallensword.com') { location.replace(location.href.replace('//www.', '//')); return; }
   if (!$) return; // a page without jQuery is not a game page
   setInfo(ctx);
+  applyTheme(); // before anything is drawn, so that nothing flashes in the other colours
   initActionList();
   initCreatureProgress();
   initBuffMarket();

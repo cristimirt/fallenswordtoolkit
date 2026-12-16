@@ -13,11 +13,11 @@ export const typeIconStyle = (t) => 'background:url(' + SPRITE + ') ' + TYPE_X(t
 // the styles, under the given selector (the buttons have data-t: the type, or '' for all)
 export const typeButtonsCss = (s) =>
   s + ' .gsTypes{display:flex;flex-wrap:wrap;gap:5px;}' +
-  s + ' .gsTyp{position:relative;box-sizing:border-box;margin:0;padding:2px;cursor:pointer;background:#e6d6ab;border:2px solid #8a6a3a;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);}' +
-  s + ' .gsTyp:hover{background:#f0e3bf;}' + s + ' .gsTyp.on{background:#c8dc86;border-color:#4f6f12;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' + s + ' .gsTyp.z:not(.on){opacity:.4;}' +
+  s + ' .gsTyp{position:relative;box-sizing:border-box;margin:0;padding:2px;cursor:pointer;background:var(--fst-ce6d6ab, #e6d6ab);border:2px solid var(--fst-edge-2, #8a6a3a);border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);}' +
+  s + ' .gsTyp:hover{background:var(--fst-cf0e3bf, #f0e3bf);}' + s + ' .gsTyp.on{background:#c8dc86;border-color:#4f6f12;box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' + s + ' .gsTyp.z:not(.on){opacity:.4;}' +
   s + ' .gsTyp i{display:block;width:18px;height:18px;background:url(' + SPRITE + ') 0 0 no-repeat;}' +
-  s + ' .gsTyp i.gsTx{background:none;font:bold 9px/18px Arial,sans-serif;color:#3b2a14;text-align:center;font-style:normal;}' +
-  s + ' .gsCnt{position:absolute;right:-4px;bottom:-5px;min-width:13px;height:13px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:#2b2620;border:1px solid #8a6a3a;color:#fff;font:bold 9px/11px Arial,sans-serif;text-align:center;pointer-events:none;}';
+  s + ' .gsTyp i.gsTx{background:none;font:bold 9px/18px Arial,sans-serif;color:var(--fst-ink, #3b2a14);text-align:center;font-style:normal;}' +
+  s + ' .gsCnt{position:absolute;right:-4px;bottom:-5px;min-width:13px;height:13px;padding:0 3px;box-sizing:border-box;border-radius:7px;background:var(--fst-c2b2620, #2b2620);border:1px solid var(--fst-edge-2, #8a6a3a);color:#fff;font:bold 9px/11px Arial,sans-serif;text-align:center;pointer-events:none;}';
 
 // selected: a Set of types; counts: { type: number of items }; present: types of items that exist, to add those without an icon
 export function typeButtonsHtml(selected, counts, present) {

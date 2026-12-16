@@ -598,17 +598,17 @@ function injectUI() {
         'body.bpTypesNew #backpack_tabs ul{width:auto !important;max-width:100%;margin:0 auto !important;padding:0;' +
         'display:flex;flex-wrap:wrap;justify-content:center;gap:4px;list-style:none;}' +
         'body.bpTypesNew #backpack_tabs li.backpackTabHeader{position:relative;box-sizing:border-box;margin:0 !important;padding:2px;' +
-        'display:block;cursor:pointer;background:#e6d6ab;border:2px solid #8a6a3a;border-radius:4px;' +
+        'display:block;cursor:pointer;background:var(--fst-ce6d6ab, #e6d6ab);border:2px solid var(--fst-edge-2, #8a6a3a);border-radius:4px;' +
         'box-shadow:inset 0 1px 0 rgba(255,255,255,.5);}' +
         // 18x18 crops the shadow that is baked into the right/bottom of the game's icon sprites
         'body.bpTypesNew #backpack_tabs li.backpackTabHeader a.backpackTabLink{display:block;width:18px !important;' +
         'height:18px !important;}' +
-        'body.bpTypesNew #backpack_tabs li.backpackTabHeader:hover{background:#f0e3bf;}' +
+        'body.bpTypesNew #backpack_tabs li.backpackTabHeader:hover{background:var(--fst-cf0e3bf, #f0e3bf);}' +
         'body.bpTypesNew #backpack_tabs li.backpackTabHeader.bp-on{background:#c8dc86;border-color:#4f6f12;' +
         'box-shadow:inset 0 2px 4px rgba(0,0,0,.35);}' +
         'body.bpTypesNew #backpack_tabs li.backpackTabHeader.bp-empty:not(.bp-on){opacity:.4;}' +
         '.bpCount{display:none;}body.bpTypesNew .bpCount{display:block;position:absolute;right:-4px;bottom:-5px;min-width:13px;height:13px;padding:0 3px;' +
-        'box-sizing:border-box;border-radius:7px;background:#2b2620;border:1px solid #8a6a3a;color:#fff;' +
+        'box-sizing:border-box;border-radius:7px;background:var(--fst-c2b2620, #2b2620);border:1px solid var(--fst-edge-2, #8a6a3a);color:#fff;' +
         'font:bold 9px/11px Arial,sans-serif;text-align:center;pointer-events:none;}' +
         'body.bpTypesNew .bpCount:empty{display:none;}' +
         // the game's own sort / level / set rows and its Clear / Apply buttons are replaced by ours
@@ -619,12 +619,12 @@ function injectUI() {
         // page links as rounded buttons (game links keep their own look elsewhere)
         'body.bpModernPager #backpackContainer div.hcsPaginate_pageLinks{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding-top:4px;}' +
         'body.bpModernPager #backpackContainer .hcsPaginate_pageLinks a{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;' +
-        'min-width:22px;height:20px;margin:0;padding:0 5px;border:1px solid #20170396;border-radius:2px;font-size:11px;line-height:1;' +
-        'background:#cd9e4b repeat-x;box-shadow:0 0 3px 0 #000;color:#201703;font-weight:700;' +
+        'min-width:22px;height:20px;margin:0;padding:0 5px;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:2px;font-size:11px;line-height:1;' +
+        'background:var(--fst-ccd9e4b, #cd9e4b) repeat-x;box-shadow:0 0 3px 0 #000;color:var(--fst-dark, #201703);font-weight:700;' +
         'text-shadow:none;text-decoration:none;user-select:none;transition:background .12s,box-shadow .12s;}' +
         'body.bpModernPager #backpackContainer .hcsPaginate_pageLinks a:hover{filter:brightness(1.12);}' +
         'body.bpModernPager #backpackContainer .hcsPaginate_pageLinks a:active,body.bpModernPager #backpackContainer .hcsPaginate_pageLinks a.hcsPaginate_selected{' +
-        'background:#9c6f26;border-color:#20170396;color:#fff6dc;box-shadow:0 0 3px 0 #000,inset 0 1px 3px rgba(0,0,0,.5);}' +
+        'background:var(--fst-c9c6f26, #9c6f26);border-color:color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);color:var(--fst-cfff6dc, #fff6dc);box-shadow:0 0 3px 0 #000,inset 0 1px 3px rgba(0,0,0,.5);}' +
         'body.bpModernPager #backpackContainer .hcsPaginate_pageLinks a.bpPagerOff,body.bpModernPager #backpackContainer .hcsPaginate_pageLinks a.bpPagerOff:hover{' +
         'opacity:.4;cursor:default;pointer-events:none;filter:none;box-shadow:none;}' +
         '#bpSettingsBtn{font-size:14px;line-height:1;text-decoration:none;cursor:pointer;color:#fff;' +
@@ -640,16 +640,16 @@ function injectUI() {
         // locked items: a small padlock in the corner
         '.backpackItem.bpLocked::after{content:"\\1F512";position:absolute;left:1px;top:1px;font-size:11px;line-height:1;pointer-events:none;' +
         'filter:drop-shadow(0 0 1px #000);}' +
-        '#backpack_filterToggle,#backpack-multi-options .custombutton,#backpack-multi-options .bpBuffBox input{border:1px solid #20170396;}' +
-        '#backpack_filterName{border:1px solid #20170396 !important;box-shadow:0 0 3px 0 #000 !important;}' +
+        '#backpack_filterToggle,#backpack-multi-options .custombutton,#backpack-multi-options .bpBuffBox input{border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);}' +
+        '#backpack_filterName{border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent) !important;box-shadow:0 0 3px 0 #000 !important;}' +
         '#backpack_filterToggle:hover,#backpack-multi-options .custombutton:hover{filter:brightness(1.12);}' +
         // the bar that shows when items are selected: row 1 count / folder / Move, row 2 Break Down / Destroy / Clear
         '#backpack-multi-options .bpBr{display:block;height:4px;}' +
         '#backpack-multi-options .custombutton{margin:0 2px;}' +
         '#backpack-multi-options .bpBuffBox{margin-right:6px;}' +
-        '#backpack-destroy-selected-button{background:linear-gradient(#d98f78,#b0523c) !important;border-color:#7a2a1c !important;' +
-        'color:#fff3ea !important;text-shadow:0 1px 0 rgba(60,10,0,.5);}' +
-        '#backpack-destroy-selected-button:hover{background:linear-gradient(#e6a08a,#c0604a) !important;}' +
+        '#backpack-destroy-selected-button{background:linear-gradient(var(--fst-cd98f78, #d98f78),#b0523c) !important;border-color:#7a2a1c !important;' +
+        'color:var(--fst-cfff3ea, #fff3ea) !important;text-shadow:0 1px 0 rgba(60,10,0,.5);}' +
+        '#backpack-destroy-selected-button:hover{background:linear-gradient(var(--fst-ce6a08a, #e6a08a),#c0604a) !important;}' +
         // the game gives the grid a fixed height for 20 items; with another items-per-page it has to grow,
         // or the grid runs over the Components section below it. Game 4.4.4 also sets min-height:434px on #backpack,
         // which left a big empty space under a bag with few items, so the minimum goes too

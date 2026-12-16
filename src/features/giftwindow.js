@@ -13,9 +13,9 @@ const CSS =
   '.fsbGift a span{display:block;width:60px;height:90px;background-position:center;background-repeat:no-repeat;}' +
   '.fsbGift p{margin:14px 6px;text-align:center;}' +
   '.fsbGift::-webkit-scrollbar{width:12px;}' +
-  '.fsbGift::-webkit-scrollbar-track{background:#d9b774;box-shadow:inset 1px 0 3px #20170366;}' +
-  '.fsbGift::-webkit-scrollbar-thumb{background:#8a6a38;border:2px solid #d9b774;border-radius:6px;}' +
-  '.fsbGift::-webkit-scrollbar-thumb:hover{background:#6b5230;}';
+  '.fsbGift::-webkit-scrollbar-track{background:var(--fst-gold, #d9b774);box-shadow:inset 1px 0 3px color-mix(in srgb, var(--fst-dark, #201703) 40%, transparent);}' +
+  '.fsbGift::-webkit-scrollbar-thumb{background:var(--fst-edge, #8a6a38);border:2px solid var(--fst-gold, #d9b774);border-radius:6px;}' +
+  '.fsbGift::-webkit-scrollbar-thumb:hover{background:var(--fst-ink-3, #6b5230);}';
 
 let current = null; // one container at a time
 

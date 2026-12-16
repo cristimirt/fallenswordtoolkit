@@ -25,6 +25,7 @@ A userscript for [Fallen Sword](https://fallensword.com/) that improves the back
 - **Medals:** pointing at a medal on a profile, yours or someone else’s, or on the Medal Collection page also shows what it has rewarded and, below the highest rank, what it rewards at that one.
 - **World map:** clicking a creature's row in the action list no longer attacks, only its attack icon does, or, with another switch, it opens the creature's info (the icon it would use is lit); a wiki button, Footprints kept after a reload, a Path Finder (with a switch for portals; it only uses maps of your level or lower), and a search box over the portal's list of destinations; on world maps, tooltips that sit under each place and show the zone's level.
 - **Wiki editing:** on a wiki template’s page (or a sandbox copy of it), **Simulate template** shows a page that uses it as it would look with that text: the saved one, or, on the edit page, what is in the edit box, without saving.
+- **Colour theme:** everything the toolkit draws has an orange look and a grayscale look. **Auto** (the default) follows the game: grayscale when you use the game's Grayscale theme, orange otherwise; Orange and Grayscale force one of them. It is a setting in the FST tab (General > Looks) and applies at once. The colours are CSS variables (`src/core/theme.js`, the greys in `src/core/themecolors.js`).
 - **Quick Buff:** a draggable window with the buffs a target already has.
 - **Also:** draggable sidebar widgets, and it works next to the Fallen Sword Helper.
 

@@ -86,10 +86,10 @@ export function initSidebarWidgets() {
         // a see-through copy of the widget; very tall ones are cut off and fade out
         // (the dark panel behind a widget belongs to the column, so the copy brings its own)
         '#bpSideGhost{position:fixed;z-index:10000;pointer-events:none;opacity:.85;max-height:240px;overflow:hidden;' +
-        'background:#241a10;box-shadow:0 4px 12px rgba(0,0,0,.6);}' +
+        'background:var(--fst-c241a10, #241a10);box-shadow:0 4px 12px rgba(0,0,0,.6);}' +
         '#bpSideGhost.bpSideCut{-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent);}' +
         '#bpSideGhost .minibox{margin:0;opacity:1;}' +
-        '#bpSideLine{position:fixed;z-index:10000;height:3px;background:#d9b774;box-shadow:0 0 4px #d9b774;pointer-events:none;}' +
+        '#bpSideLine{position:fixed;z-index:10000;height:3px;background:var(--fst-gold, #d9b774);box-shadow:0 0 4px var(--fst-gold, #d9b774);pointer-events:none;}' +
       '</style>'
     );
   }
