@@ -10,10 +10,10 @@ export function initQuickBuffPopup() {
   let box = null;
   const css = document.createElement('style');
   css.textContent =
-    '#fsbQb{position:fixed;z-index:100000;display:flex;flex-direction:column;background:#d6b277;border:1px solid #20170396;border-radius:4px;box-shadow:0 0 8px 0 #000;max-width:calc(100vw - 8px);}' +
-    '#fsbQb .qbHead{cursor:move;user-select:none;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:#b79862;color:#3b2a14;font:bold 12px Arial,sans-serif;border-radius:3px 3px 0 0;}' +
-    '#fsbQb .qbX{cursor:pointer;background:none;border:0;color:#3b2a14;font-size:18px;line-height:14px;padding:0 2px;}#fsbQb .qbX:hover{color:#8a1f0f;}' +
-    '#fsbQb iframe{display:block;border:0;background:#d6b277;max-width:100%;}';
+    '#fsbQb{position:fixed;z-index:100000;display:flex;flex-direction:column;background:var(--fst-cd6b277, #d6b277);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;box-shadow:0 0 8px 0 #000;max-width:calc(100vw - 8px);}' +
+    '#fsbQb .qbHead{cursor:move;user-select:none;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:4px 8px;background:var(--fst-gold-2, #b79862);color:var(--fst-ink, #3b2a14);font:bold 12px Arial,sans-serif;border-radius:3px 3px 0 0;}' +
+    '#fsbQb .qbX{cursor:pointer;background:none;border:0;color:var(--fst-ink, #3b2a14);font-size:18px;line-height:14px;padding:0 2px;}#fsbQb .qbX:hover{color:#8a1f0f;}' +
+    '#fsbQb iframe{display:block;border:0;background:var(--fst-cd6b277, #d6b277);max-width:100%;}';
   document.head.appendChild(css);
 
   const place = (x, y) => {
@@ -74,13 +74,13 @@ export function initQuickBuffPopup() {
   // The Fallen Sword Helper adds this to the Quick Buff page, but it does not run inside a frame, so it is done here.
   // Based on the Quick Buff module of the Fallen Sword Helper (MIT licence, Copyright (c) 2017 Fallen Sword Helper).
   const QB_CSS =
-    '.fsbRed{color:#ff4d4d}.fsbGreen{color:#4cc04c}.fsbLime{color:#5dff5d}.fsbOff{color:#8f8f8f}.fsbAvail{color:#ffa94d}' +
+    '.fsbRed{color:#ff4d4d}.fsbGreen{color:#4cc04c}.fsbLime{color:#5dff5d}.fsbOff{color:#8f8f8f}.fsbAvail{color:var(--fst-cffa94d, #ffa94d)}' +
     '#fsbQbInfo table{margin:0 auto}#fsbQbInfo th{color:orange;padding:0 4px;text-align:center;font-weight:bold}' +
     '#fsbQbInfo td{padding:0 4px;text-align:center}#fsbQbInfo .fsbOn{color:#fff;font-size:x-small}' +
     '.player h1{float:left}.player p{clear:both}.fsbLast{color:#ccc;font-size:x-small}' +
     '.fsbAct{color:#ff3b3b;cursor:pointer}.fsbAct:hover{text-decoration:underline}' +
     '#quickbuff #buff-outer .fsbDim span{color:#999}' +
-    '#fsbSort{clear:both;color:#e0c493;font-size:12px;padding:5px 0}' +
+    '#fsbSort{clear:both;color:var(--fst-ce0c493, #e0c493);font-size:12px;padding:5px 0}' +
     '#fsbSort label{display:inline-flex;align-items:center;gap:4px;cursor:pointer}#fsbSort input{margin:0;cursor:pointer}';
   const profileOf = (name) => fetch(withFst('/index.php?cmd=export&subcmd=profile&player_username=' + encodeURIComponent(name)), { credentials: 'same-origin' })
     .then((r) => r.json()).catch(() => null);
@@ -105,10 +105,10 @@ export function initQuickBuffPopup() {
     const sb = d.createElement('style');
     sb.textContent =
       'html::-webkit-scrollbar{width:12px;height:12px}' +
-      'html::-webkit-scrollbar-track{background:#0f0d09;border-left:1px solid #2b2417}' +
-      'html::-webkit-scrollbar-thumb{background:#6b5a33;border-radius:6px;border:3px solid #0f0d09}' +
-      'html::-webkit-scrollbar-thumb:hover{background:#8d7646}' +
-      'html::-webkit-scrollbar-corner{background:#0f0d09}';
+      'html::-webkit-scrollbar-track{background:var(--fst-dark-2, #0f0d09);border-left:1px solid var(--fst-dark-3, #2b2417)}' +
+      'html::-webkit-scrollbar-thumb{background:var(--fst-c6b5a33, #6b5a33);border-radius:6px;border:3px solid var(--fst-dark-2, #0f0d09)}' +
+      'html::-webkit-scrollbar-thumb:hover{background:var(--fst-c8d7646, #8d7646)}' +
+      'html::-webkit-scrollbar-corner{background:var(--fst-dark-2, #0f0d09)}';
     d.head.appendChild(sb);
     let queued = false;
     const run = () => {

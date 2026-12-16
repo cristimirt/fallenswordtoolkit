@@ -19,9 +19,9 @@ const MAX_QTY = 100; // the Helper's limit for this shop
 const OWN = 'a[href*="subcmd=buyitem"]'; // the game's own way to buy
 
 const CSS =
-  '.fsbBz{margin:3px auto 4px;max-width:132px;font:11px/1.3 Arial,sans-serif;color:#3b2a14;text-align:center;}' +
+  '.fsbBz{margin:3px auto 4px;max-width:132px;font:11px/1.3 Arial,sans-serif;color:var(--fst-ink, #3b2a14);text-align:center;}' +
   '.fsbBz>b{display:block;font-size:11px;line-height:1.2;cursor:help;overflow-wrap:anywhere;}' +
-  '.fsbBz .bf{margin-top:3px;padding-top:2px;border-top:1px solid #20170333;}' +
+  '.fsbBz .bf{margin-top:3px;padding-top:2px;border-top:1px solid color-mix(in srgb, var(--fst-dark, #201703) 20%, transparent);}' +
   '.fsbBz .bf span.tip-static{display:inline-flex !important;align-items:center;gap:3px;cursor:help;}' +
   '.fsbBz .bf img{display:inline-block !important;flex:none;width:14px !important;height:14px !important;margin:0 !important;float:none !important;}' +
   '.fsbBz .bf small{display:block;font-size:10px;opacity:.8;}';

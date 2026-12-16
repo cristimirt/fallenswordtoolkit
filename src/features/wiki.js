@@ -21,8 +21,8 @@ export function initWikiButton() {
   });
   const css = document.createElement('style');
   css.textContent =
-    '#fsbWikiBtn{width:17px;height:17px;padding:0;margin:0 0 0 3px;box-sizing:border-box;border:1px solid #4f3717;border-radius:3px;background:#e9d6a8;color:#4f3717;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 Georgia,serif}' +
-    '#fsbWikiBtn:hover{background:#f6e7bf}#fsbWikiBtn.fsbBeside{margin-left:8px;vertical-align:middle}';
+    '#fsbWikiBtn{width:17px;height:17px;padding:0;margin:0 0 0 3px;box-sizing:border-box;border:1px solid var(--fst-ink-2, #4f3717);border-radius:3px;background:var(--fst-ce9d6a8, #e9d6a8);color:var(--fst-ink-2, #4f3717);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:700 11px/1 Georgia,serif}' +
+    '#fsbWikiBtn:hover{background:var(--fst-cf6e7bf, #f6e7bf)}#fsbWikiBtn.fsbBeside{margin-left:8px;vertical-align:middle}';
   document.head.appendChild(css);
   // other scripts rebuild these elements, so the button is put back (and kept last) whenever it goes missing
   function placeButton() {

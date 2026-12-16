@@ -21,7 +21,7 @@ import { UNRELEASED_SKILLS } from '../data/unreleasedskills.js';
 // unreleased ones (src/data/unreleasedskills.js), marked as such.
 const TYPE_NAMES = ['Offense', 'Defense', 'Special'];
 const CDN = 'https://cdn2.fallensword.com/';
-const LIGHT = { Common: '#3b2a14', Rare: '#007a7a', Unique: '#a000a0', Legendary: '#a87400', 'Super Elite': '#c00000', Crystalline: '#6a3fb5', Epic: '#1a8a1a' };
+const LIGHT = { Common: 'var(--fst-ink, #3b2a14)', Rare: '#007a7a', Unique: '#a000a0', Legendary: '#a87400', 'Super Elite': '#c00000', Crystalline: '#6a3fb5', Epic: '#1a8a1a' };
 const KIND_ORDER = ['chest', 'drop', 'quest', 'recipe', 'gift', 'shop', 'won', 'pvp', 'ladder', 'allegiance'];
 const KIND_FILTER = [['', 'Any source'], ['chest', 'Chest'], ['drop', 'Creature drop'], ['quest', 'Quest reward'], ['recipe', 'Recipe'], ['gift', 'Gift / event'], ['shop', 'Shop'], ['won', 'Auction'], ['pvp', 'PvP tokens'], ['ladder', 'Ladder tokens'], ['allegiance', 'Allegiance tokens']];
 const sourceText = (s) => {
@@ -118,31 +118,31 @@ export function initSkillGuide() {
     const el = document.createElement('style');
     el.id = 'fsbSgStyle';
     el.textContent =
-      '#fsbSg{font-size:12px;color:#3b2a14;text-align:left;}#fsbSg *{box-sizing:border-box;}' +
-      '#fsbSg .sgBar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px;padding:7px 8px;background:#e9d6a3;border:1px solid #20170396;border-radius:4px;}' +
-      '#fsbSg .sgBar input[type=text],#fsbSg .sgBar input[type=number],#fsbSg .sgBar select{font:inherit;background:#f6e8c4;border:1px solid #20170396;border-radius:3px;padding:2px 4px;color:#3b2a14;}' +
+      '#fsbSg{font-size:12px;color:var(--fst-ink, #3b2a14);text-align:left;}#fsbSg *{box-sizing:border-box;}' +
+      '#fsbSg .sgBar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px;padding:7px 8px;background:var(--fst-ce9d6a3, #e9d6a3);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;}' +
+      '#fsbSg .sgBar input[type=text],#fsbSg .sgBar input[type=number],#fsbSg .sgBar select{font:inherit;background:var(--fst-paper, #f6e8c4);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:3px;padding:2px 4px;color:var(--fst-ink, #3b2a14);}' +
       '#fsbSg .sgBar input[type=text]{width:170px;}#fsbSg .sgBar input[type=number]{width:70px;}' +
-      '#fsbSg .sgBar b{font-weight:600;}#fsbSg .sgBtn{font:inherit;background:#d9b774;border:1px solid #20170396;border-radius:3px;padding:2px 8px;color:#3b2a14;cursor:pointer;}#fsbSg .sgBtn:hover{background:#e6c783;}' +
-      '#fsbSg .sgCount{margin-left:auto;color:#6b5230;}' +
+      '#fsbSg .sgBar b{font-weight:600;}#fsbSg .sgBtn{font:inherit;background:var(--fst-gold, #d9b774);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:3px;padding:2px 8px;color:var(--fst-ink, #3b2a14);cursor:pointer;}#fsbSg .sgBtn:hover{background:var(--fst-ce6c783, #e6c783);}' +
+      '#fsbSg .sgCount{margin-left:auto;color:var(--fst-ink-3, #6b5230);}' +
       '#fsbSg .sgSw,#fsbSg .sgSw *{cursor:pointer !important;}#fsbSg .sgSw{display:inline-flex;align-items:center;gap:5px;}' +
-      '#fsbSg .sgRow{display:flex;gap:10px;padding:8px 6px;border-top:1px solid #20170340;}#fsbSg .sgRow:first-child{border-top:0;}' +
-      '#fsbSg .sgIco{flex:none;width:40px;height:40px;border:1px solid #20170396;border-radius:3px;background:#2e261c;}' +
-      '#fsbSg .sgNoImg{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#d9b774;}' +
-      '#fsbSg .sgMain{flex:1;min-width:0;}#fsbSg .sgName{font-size:14px;font-weight:700;color:#201703;}' +
-      '#fsbSg .sgDesc{margin:2px 0 4px;color:#3b2a14;}' +
-      '#fsbSg .sgFacts{display:flex;flex-wrap:wrap;gap:3px 14px;color:#6b5230;}#fsbSg .sgFacts b{font-weight:600;color:#3b2a14;}#fsbSg .sgYes{color:#2f6a12 !important;}#fsbSg .sgNo{color:#8a6a38 !important;}' +
-      '#fsbSg .sgLine{margin-top:3px;}#fsbSg .sgLine b{color:#201703;}#fsbSg .sgSimv{color:#2f6a12;font-weight:600;}' +
-      '#fsbSg a.sgLk,#fsbSg button.sgLk{display:inline-block;margin-left:6px;padding:0 6px;font:bold 10px/16px Arial,sans-serif;color:#3b2a14;background:#e9d3a0;border:1px solid #20170396;border-radius:3px;text-decoration:none;cursor:pointer;vertical-align:middle;}' +
-      '#fsbSg a.sgLk:hover,#fsbSg button.sgLk:hover{background:#f3e2b8;}#fsbSg button.sgLk.on{background:#c9dc9a;border-color:#4f6f12;}' +
+      '#fsbSg .sgRow{display:flex;gap:10px;padding:8px 6px;border-top:1px solid color-mix(in srgb, var(--fst-dark, #201703) 25.1%, transparent);}#fsbSg .sgRow:first-child{border-top:0;}' +
+      '#fsbSg .sgIco{flex:none;width:40px;height:40px;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:3px;background:var(--fst-c2e261c, #2e261c);}' +
+      '#fsbSg .sgNoImg{display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--fst-gold, #d9b774);}' +
+      '#fsbSg .sgMain{flex:1;min-width:0;}#fsbSg .sgName{font-size:14px;font-weight:700;color:var(--fst-dark, #201703);}' +
+      '#fsbSg .sgDesc{margin:2px 0 4px;color:var(--fst-ink, #3b2a14);}' +
+      '#fsbSg .sgFacts{display:flex;flex-wrap:wrap;gap:3px 14px;color:var(--fst-ink-3, #6b5230);}#fsbSg .sgFacts b{font-weight:600;color:var(--fst-ink, #3b2a14);}#fsbSg .sgYes{color:#2f6a12 !important;}#fsbSg .sgNo{color:var(--fst-edge, #8a6a38) !important;}' +
+      '#fsbSg .sgLine{margin-top:3px;}#fsbSg .sgLine b{color:var(--fst-dark, #201703);}#fsbSg .sgSimv{color:#2f6a12;font-weight:600;}' +
+      '#fsbSg a.sgLk,#fsbSg button.sgLk{display:inline-block;margin-left:6px;padding:0 6px;font:bold 10px/16px Arial,sans-serif;color:var(--fst-ink, #3b2a14);background:var(--fst-paper-2, #e9d3a0);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:3px;text-decoration:none;cursor:pointer;vertical-align:middle;}' +
+      '#fsbSg a.sgLk:hover,#fsbSg button.sgLk:hover{background:var(--fst-paper-1, #f3e2b8);}#fsbSg button.sgLk.on{background:#c9dc9a;border-color:#4f6f12;}' +
       '#fsbSg .sgToggle{margin-top:4px;background:none;border:0;padding:0;font:inherit;color:#0b5394;cursor:pointer;text-decoration:underline;}' +
-      '#fsbSg .sgPots{margin-top:4px;border:1px solid #20170340;border-radius:3px;background:#f6e8c4;max-height:320px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#8a6a38 #d9b774;}' +
-      '#fsbSg .sgPots::-webkit-scrollbar{width:9px;height:9px;}#fsbSg .sgPots::-webkit-scrollbar-track{background:#d9b774;border-radius:4px;box-shadow:inset 0 0 2px #20170399;}#fsbSg .sgPots::-webkit-scrollbar-thumb{background:#8a6a38;border:1px solid #20170396;border-radius:4px;}#fsbSg .sgPots::-webkit-scrollbar-thumb:hover{background:#6b5230;}' +
-      '#fsbSg .sgPot{display:flex;gap:8px;align-items:center;padding:3px 6px;border-top:1px solid #20170326;}#fsbSg .sgPot:first-child{border-top:0;}' +
-      '#fsbSg .sgPot img{flex:none;width:24px;height:36px;border-radius:2px;background:#2e261c;}#fsbSg .sgPot .sgNoIc{flex:none;width:24px;height:36px;border-radius:2px;background:#d9b774;}' +
+      '#fsbSg .sgPots{margin-top:4px;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 25.1%, transparent);border-radius:3px;background:var(--fst-paper, #f6e8c4);max-height:320px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--fst-edge, #8a6a38) var(--fst-gold, #d9b774);}' +
+      '#fsbSg .sgPots::-webkit-scrollbar{width:9px;height:9px;}#fsbSg .sgPots::-webkit-scrollbar-track{background:var(--fst-gold, #d9b774);border-radius:4px;box-shadow:inset 0 0 2px color-mix(in srgb, var(--fst-dark, #201703) 60%, transparent);}#fsbSg .sgPots::-webkit-scrollbar-thumb{background:var(--fst-edge, #8a6a38);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;}#fsbSg .sgPots::-webkit-scrollbar-thumb:hover{background:var(--fst-ink-3, #6b5230);}' +
+      '#fsbSg .sgPot{display:flex;gap:8px;align-items:center;padding:3px 6px;border-top:1px solid color-mix(in srgb, var(--fst-dark, #201703) 14.9%, transparent);}#fsbSg .sgPot:first-child{border-top:0;}' +
+      '#fsbSg .sgPot img{flex:none;width:24px;height:36px;border-radius:2px;background:var(--fst-c2e261c, #2e261c);}#fsbSg .sgPot .sgNoIc{flex:none;width:24px;height:36px;border-radius:2px;background:var(--fst-gold, #d9b774);}' +
       '#fsbSg .sgAh:not(.on){display:none !important;}' +
-      '#fsbSg .sgPotT{min-width:0;flex:1;}#fsbSg .sgPotT a{font-weight:600;cursor:default;text-decoration:none;}#fsbSg .sgPotT small{display:block;color:#6b5230;font-size:11px;}' +
-      '#fsbSg .sgPotL{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}#fsbSg .sgPotL .sgSimv{display:block;white-space:normal;max-width:250px;margin-left:auto;}#fsbSg .sgPotL small{display:block;color:#6b5230;font-size:11px;}' +
-      '#fsbSg .sgNone{padding:20px;text-align:center;color:#6b5230;}';
+      '#fsbSg .sgPotT{min-width:0;flex:1;}#fsbSg .sgPotT a{font-weight:600;cursor:default;text-decoration:none;}#fsbSg .sgPotT small{display:block;color:var(--fst-ink-3, #6b5230);font-size:11px;}' +
+      '#fsbSg .sgPotL{flex:none;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;}#fsbSg .sgPotL .sgSimv{display:block;white-space:normal;max-width:250px;margin-left:auto;}#fsbSg .sgPotL small{display:block;color:var(--fst-ink-3, #6b5230);font-size:11px;}' +
+      '#fsbSg .sgNone{padding:20px;text-align:center;color:var(--fst-ink-3, #6b5230);}';
     document.head.appendChild(el);
     useToggleStyle();
   }
@@ -213,7 +213,7 @@ export function initSkillGuide() {
     const srcs = joinYears(ss.filter((x) => x[0] === 'chest').map(sourceText)).concat(ss.filter((x) => x[0] !== 'chest').map(sourceText));
     const b = effect(s.name, s.desc, p.lvl);
     return '<div class="sgPot">' + (p.id ? '<img' + tip + ' src="' + CDN + 'items/' + p.id + '.gif" alt="" loading="lazy">' : '<span class="sgNoIc"></span>') +
-      '<div class="sgPotT"><a' + tip + ' style="color:' + (LIGHT[p.rar] || '#3b2a14') + '">' + esc(p.name) + '</a>' + lk(wikiUrl(p.name), 'Wiki', 'Wiki page of ' + p.name) + (p.id ? lk(guideUrl('item', p.id), 'Guide', 'Guide page of ' + p.name) : '') + (p.id ? ahLink(p) : '') + '<small>' + (srcs.length ? esc(srcs.join(' · ')) : 'Source not known') + '</small></div>' +
+      '<div class="sgPotT"><a' + tip + ' style="color:' + (LIGHT[p.rar] || 'var(--fst-ink, #3b2a14)') + '">' + esc(p.name) + '</a>' + lk(wikiUrl(p.name), 'Wiki', 'Wiki page of ' + p.name) + (p.id ? lk(guideUrl('item', p.id), 'Guide', 'Guide page of ' + p.name) : '') + (p.id ? ahLink(p) : '') + '<small>' + (srcs.length ? esc(srcs.join(' · ')) : 'Source not known') + '</small></div>' +
       '<div class="sgPotL"><b>Level ' + p.lvl + '</b> <button type="button" class="sgLk sgSim' + (simBy.get(s.id) === p.lvl ? ' on' : '') + '" data-id="' + s.id + '" data-lvl="' + p.lvl + '" title="Simulate this skill at level ' + p.lvl + '">Simulate</button>' + (b ? ' <span class="sgSimv">' + esc(b) + '</span>' : '') + '<small>' + p.min + ' min</small></div></div>';
   }).join('');
   // what the skill tree of the game shows for a skill that can be learned

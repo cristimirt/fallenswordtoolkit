@@ -15,8 +15,8 @@ const CSS =
   '.fsbArDlg p.pic img{max-width:60px;max-height:90px;vertical-align:middle;}' +
   '.fsbArDlg .tip-dynamic{cursor:help;}' +
   '.fsbArDlg input{width:80px;margin-left:6px;text-align:center;}' +
-  '.fsbArDlg .bar{height:12px;margin-top:2px;border:1px solid #c8a45c;border-radius:6px;overflow:hidden;}' +
-  '.fsbArDlg .bar i{display:block;height:100%;width:0;background:#c8a45c;transition:width .2s;}' +
+  '.fsbArDlg .bar{height:12px;margin-top:2px;border:1px solid var(--fst-cc8a45c, #c8a45c);border-radius:6px;overflow:hidden;}' +
+  '.fsbArDlg .bar i{display:block;height:100%;width:0;background:var(--fst-cc8a45c, #c8a45c);transition:width .2s;}' +
   '.fsbArDlg .err,.fsbArDlg .total.over{color:#ff7a66;font-weight:bold;}';
 
 const num = (s) => parseInt(String(s).replace(/,/g, ''), 10);

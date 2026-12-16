@@ -132,8 +132,8 @@ export function initBestiary() {
   const css = document.createElement('style');
   css.textContent =
     '#bestiary-detail .fsbBeLinks{display:inline-flex;flex-wrap:wrap;gap:3px;margin-left:8px;vertical-align:middle}' +
-    '#bestiary-detail .fsbBeLinks a{display:inline-block;padding:2px 5px;border:1px solid #4f3717;border-radius:3px;background:#e9d6a8;color:#4f3717;font:700 10px/1.2 Verdana,Arial,sans-serif;text-decoration:none;white-space:nowrap}' +
-    '#bestiary-detail .fsbBeLinks a:hover{background:#f6e7bf}' +
+    '#bestiary-detail .fsbBeLinks a{display:inline-block;padding:2px 5px;border:1px solid var(--fst-ink-2, #4f3717);border-radius:3px;background:var(--fst-ce9d6a8, #e9d6a8);color:var(--fst-ink-2, #4f3717);font:700 10px/1.2 Verdana,Arial,sans-serif;text-decoration:none;white-space:nowrap}' +
+    '#bestiary-detail .fsbBeLinks a:hover{background:var(--fst-cf6e7bf, #f6e7bf)}' +
     // under the names in the narrow tables
     '#bestiary-detail td .fsbBeLinks{display:flex;margin:3px 0 1px}' +
     '#bestiary-detail tr.bestiary-loot .fsbBeLinks{margin-left:25px}' +

@@ -6,15 +6,15 @@
 import { simulateTemplate } from '../core/wikitemplate.js';
 
 const CSS = `
-#fstSim{margin:0 0 10px;padding:8px 10px;border:1px solid #896626;border-radius:6px;background:#f6ecd2;color:#2f2414}
+#fstSim{margin:0 0 10px;padding:8px 10px;border:1px solid var(--fst-c896626, #896626);border-radius:6px;background:var(--fst-cf6ecd2, #f6ecd2);color:var(--fst-c2f2414, #2f2414)}
 #fstSim .fstSimBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#fstSim input{flex:1 1 220px;min-width:160px;padding:3px 6px;border:1px solid #896626;border-radius:3px}
-#fstSim button{padding:3px 10px;border:1px solid #4f3717;border-radius:3px;background:#e9d6a8;color:#4f3717;font-weight:bold;cursor:pointer}
-#fstSim button:hover{background:#fff3d0}
+#fstSim input{flex:1 1 220px;min-width:160px;padding:3px 6px;border:1px solid var(--fst-c896626, #896626);border-radius:3px}
+#fstSim button{padding:3px 10px;border:1px solid var(--fst-ink-2, #4f3717);border-radius:3px;background:var(--fst-ce9d6a8, #e9d6a8);color:var(--fst-ink-2, #4f3717);font-weight:bold;cursor:pointer}
+#fstSim button:hover{background:var(--fst-cfff3d0, #fff3d0)}
 #fstSim button:disabled{opacity:.5;cursor:default}
 #fstSimNote{margin:6px 0 0;font-size:95%}
 #fstSimNote.fstSimBad{color:#a4160f;font-weight:bold}
-#fstSimOut{margin:8px 0 0;max-height:70vh;overflow:auto;padding:8px;border:1px solid #b99a5a;border-radius:4px;background:#fff;color:#000;scrollbar-width:thin;scrollbar-color:#a5823f #efe2bd}
+#fstSimOut{margin:8px 0 0;max-height:70vh;overflow:auto;padding:8px;border:1px solid var(--fst-cb99a5a, #b99a5a);border-radius:4px;background:#fff;color:#000;scrollbar-width:thin;scrollbar-color:var(--fst-ca5823f, #a5823f) var(--fst-cefe2bd, #efe2bd)}
 #fstSimCats{margin:6px 0 0;font-size:90%}`;
 
 async function api(params) {
