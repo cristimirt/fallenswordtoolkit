@@ -22,7 +22,7 @@ const HISTORY_KEY = 'msgHistory3';
 const GUESS_DAYS = 3;
 const VIEW_KEY = 'msgView';
 const REL_KEY = 'msgRel';
-const INFO_KEY = 'msgInfo';
+const INFO_KEY = 'msgInfo2'; // msgInfo kept levels read wrongly (1,234 as 1): not used any more
 const REL_AGE = 6 * 3600 * 1000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DATE_RE = /^\s*(\d\d):(\d\d) (\d\d)\/([A-Za-z]{3})\/(\d{4})\s*$/;
@@ -349,7 +349,7 @@ export function initMessaging() {
         const root = doc.querySelector('#pCC') || doc;
         const b = Array.from(root.querySelectorAll('b')).find((x) => /^Level:/i.test(x.textContent.trim()));
         const td = b && b.closest('td');
-        const lv = td && td.nextElementSibling ? parseInt(td.nextElementSibling.textContent, 10) : 0;
+        const lv = td && td.nextElementSibling ? parseInt(td.nextElementSibling.textContent.replace(/[^\d]/g, ''), 10) : 0; // 1,234: the comma separates thousands
         const g = Array.from(root.querySelectorAll('a')).map((a) => ({ a, h: a.getAttribute('href') || '' })).find((x) => /subcmd=view/.test(x.h) && /guild_id=\d+/.test(x.h));
         info[n] = { at: Date.now(), lv: lv || 0, gn: g ? g.a.textContent.trim() : '', gid: g ? /guild_id=(\d+)/.exec(g.h)[1] : '' };
         const keep = Object.keys(info).sort((x, y) => info[y].at - info[x].at).slice(0, 300); // the newest 300 players
