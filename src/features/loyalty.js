@@ -22,6 +22,7 @@ const PAGES = [
   {
     on: 'ladderInfo', cmd: /[?&]cmd=pvpladder\b/, sub: /[?&]subcmd=(rewards|doreward)\b/, unit: 'PvP Ladder Tokens',
     buyWidth: '135px', // the game's Qty box and Buy button
+    wide: true, // the game's table is 500 px wide, too narrow for the buffs of a potion: it takes the width of the page
   },
 ];
 export function initLoyalty() {
@@ -132,6 +133,7 @@ export function initLoyalty() {
 
     // the columns: the picture, the details (what is left), the cost and the button
     table.classList.add('fsbLoyTable');
+    if (page.wide) table.style.width = '100%';
     const head = table.rows[0].cells;
     if (head.length >= 4) {
       head[0].style.width = '100px';
