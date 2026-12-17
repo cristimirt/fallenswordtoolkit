@@ -58,6 +58,7 @@ export const TITANS = {
 // titans the Guide does not list (the Christmas ones have "(Xmas Titan)" after the name), whose creature id is not known: [name, level]
 const NOT_IN_GUIDE = [
   ['Ragnarok (Titan)', 200],
+  ['BigGrim Rampaging Warmachine', 475],
   // the Christmas event titans (levels as of 2026-12-17)
   ['Krumpers (Xmas Titan)', 50],
   ['Gospa Perchta (Xmas Titan)', 225],
