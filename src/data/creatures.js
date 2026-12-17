@@ -55,9 +55,24 @@ export const TITANS = {
   8464: ['Twangy Quangy (Titan)', 6000, 'Golem'],
 };
 
-// titans the Guide does not list, whose creature id is not known: [name, level]
+// titans the Guide does not list (the Christmas ones have "(Xmas Titan)" after the name), whose creature id is not known: [name, level]
 const NOT_IN_GUIDE = [
   ['Ragnarok (Titan)', 200],
+  // the Christmas event titans (levels as of 2026-12-17)
+  ['Krumpers (Xmas Titan)', 50],
+  ['Gospa Perchta (Xmas Titan)', 225],
+  ['Sylvestris the Despair Bringer (Xmas Titan)', 375],
+  ['Granny Jeze (Xmas Titan)', 550],
+  ['Gargantuan Nutcracker (Xmas Titan)', 900],
+  ['Rhizome Biscuit Boy (Xmas Titan)', 1200],
+  ['Colossal Snowman (Xmas Titan)', 1750],
+  ['Mirka the Abominable (Xmas Titan)', 2000],
+  ['Jolakott (Xmas Titan)', 2300],
+  ['Wyld Mari (Xmas Titan)', 2900],
+  ['The Exalted Crank (Xmas Titan)', 3900],
+  ['Mega Flamedeer (Xmas Titan)', 4500],
+  ['The Snorra Trolls (Xmas Titan)', 4750],
+  ['The Roast Beast (Xmas Titan)', 5100],
 ];
 
 // the same by name, for pages that only have that
