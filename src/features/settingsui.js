@@ -2,6 +2,7 @@ import { withFst } from '../core/game.js';
 import { info } from '../core/info.js';
 import { DEFAULT_SETTINGS, FILTERS, PER_PAGE_CHOICES, SET, SIZE_CHOICES, loadSettings, lvlOrNull, mergeSettings, recall, reloadSettings, remember, saveSettings } from '../core/settings.js';
 import { THEME_CHOICES, applyTheme } from '../core/theme.js';
+import { refreshMapData } from '../core/mapdata.js';
 import { $, esc, openDialog } from '../core/util.js';
 import { abLocks, autoBreakMatches, fetchBag } from './autobreak.js';
 
@@ -169,7 +170,8 @@ export const part = {
     sw('fstMapTips', v.mapTips, 'World map tooltips', 'On a world map, the tooltip of a place is shown under it (not in the corner of the page), with the minimum level of the zone. Applied from the next page load.') +
     sw('fstPfOn', v.pfEnabled, 'Path Finder', 'The Path Finder button on the world page, which opens a panel that shows the way to any area, step by step. Shown from the next page load.') +
     sw('fstPfPortals', recall('pathfinderPortals') !== '0', 'Use portals', 'Use portals to reach other world maps when working out the way. Off: the way never uses a portal. Same as the switch in the Path Finder panel.') +
-    sw('fstPfWays', recall('pathfinderWaysOnly') === '1', 'Only the Cathedral of Ways portal', 'All the other portals, except the one in the Cathedral of Ways, are ignored when working out the way. Same as the switch in the Path Finder panel.'),
+    sw('fstPfWays', recall('pathfinderWaysOnly') === '1', 'Only the Cathedral of Ways portal', 'All the other portals, except the one in the Cathedral of Ways, are ignored when working out the way. Same as the switch in the Path Finder panel.') +
+    '<div class="bpSwRow"><a href="#" id="fstPfUpdate">Update the Path Finder data</a> ' + tip('The areas, stairs and portals that the Path Finder uses are read from its website every time a page is loaded. This asks the website again right now, without the copy the browser keeps for some minutes, and says how recent the data is. Use it when the website has just been updated.') + '</div>',
 };
 
 // what the forms hold (a piece that is not on the screen is not read)
@@ -390,6 +392,14 @@ export function initFstTab() {
     $('#fstSettings .fstCat').removeClass('bp-on');
     $(this).addClass('bp-on');
     $('#fstSettings .fstPanel').hide().filter('[data-c="' + cat + '"]').show();
+  });
+  $(document).on('click', '#fstPfUpdate', async (e) => {
+    e.preventDefault();
+    msg('Updating the Path Finder data...');
+    try {
+      const d = await refreshMapData();
+      msg('Path Finder data updated: built ' + (d.built || 'on an unknown date') + ', ' + d.areas.length + ' areas.');
+    } catch (err) { msg('Could not get the Path Finder data (' + err.message + '). Try again later.'); }
   });
   $(document).on('click', '#fstClearLog', (e) => {
     e.preventDefault();
