@@ -156,6 +156,7 @@ export const part = {
     sw('fstLadder', v.ladderInfo, 'Improved PvP Ladder rewards page', 'On the PvP Rewards page of the PvP Ladder: item details next to every item, a search box and item type filters.'),
   guild: (v) =>
     '<div class="bpSetH">Guild Store</div>' +
+    sw('fstRelicList', v.relicList, 'Improved Relic Control list', 'All the relics in one list that you can sort and filter by level, guild and bonuses, with pages that turn without loading again. Reload the page after changing this.') +
     sw('fstGuildStore', v.guildStore, 'Improved Guild Store window', 'The Store link of the Guild menu opens a window that lists the items of the guild store with their name, type, level and quality, has search and filters, can list the guild tagged items in the backpacks of the other members, and can deposit items from your backpack. Off: the game&#39;s own window. Takes effect on the next page load.'),
   map: (v) =>
     '<div class="bpSetH">World map</div>' +
@@ -214,6 +215,7 @@ const readOthers = (was) => ({
   footprints: chk('fstFootprints', was.footprints),
   notifStyle: chk('fstNotifStyle', was.notifStyle),
   guildStore: chk('fstGuildStore', was.guildStore),
+  relicList: chk('fstRelicList', was.relicList),
   loyaltyInfo: chk('fstLoyalty', was.loyaltyInfo),
   ladderInfo: chk('fstLadder', was.ladderInfo),
   bazaarInfo: chk('fstBazaar', was.bazaarInfo),
