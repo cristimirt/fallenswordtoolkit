@@ -443,6 +443,21 @@ export function initGuildStore() {
       [['#gsHf', (v) => (/^[1-5]$/.test(v) ? { html: '<span class="gsHfRow">' + '<i></i>'.repeat(+v) + '</span>', textless: true } : null)], ['#gsCraft', craftMark], ['#gsTagged', null], ['#gsSet', null], ['#gsEq', null], ['#gsEquipped', null], ['#gsDup', null]].forEach(([q, swatch]) => { const el = box.querySelector(q); if (el) searchSelect(el, 'Search...', 'No match', { matchWidth: true, look: true, swatch }); }); drawList(); if (keepQ) box.querySelector('#gsQ').focus(); }
   }
 
+  // ---------- the store's space ----------
+  // How many items are in the store and how many fit, in the title bar as in the game's own window. The maximum is written in
+  // that window's title, which every page has; the count is the length of the store's list.
+  let used = null;
+  function paintSpace() {
+    const el = box && box.querySelector('.gsSpace');
+    if (!el) return;
+    // (the profile page's backpack uses the same id for its own maximum, so the one in the store's title is looked for)
+    const title = Array.from(document.querySelectorAll('[id="guildStore_max"]')).find((m) => /Guild Store/.test(m.parentElement.textContent));
+    const max = parseInt(title ? title.textContent : '', 10);
+    el.textContent = used === null ? '' : ' (' + used + (max ? '/' + max : '') + ')';
+    el.style.color = max && used >= max ? '#a40000' : '';
+    el.title = used === null || !max ? '' : used >= max ? 'The guild store is full' : (max - used) + ' free';
+  }
+
   // ---------- loading ----------
   async function load() {
     const my = ++seq;
@@ -454,14 +469,18 @@ export function initGuildStore() {
       if (my !== seq || !box) return;
       if (!Array.isArray(s)) { drawBody(true); box.querySelector('.gsBody .gsEmpty').textContent = 'Could not load the guild store. Try Reload.'; return; }
       store = s; exp = e && e.items ? e : null;
+      used = s.length;
+      paintSpace();
       if (exp) { guildId = exp.guild_id; myId = exp.current_player_id; }
       if (withMembers && !exp) withMembers = false;
       await loadMembers(my); // always: the names, and the player filter
       if (my !== seq || !box) return;
       rows = storeRows();
     } else {
-      const [html, bag, e] = await Promise.all([getText({ cmd: 'guild', subcmd: 'inventory', subcmd2: 'storeitems' }), fetchBag(), exp ? Promise.resolve(exp) : getJson({ cmd: 'export', subcmd: 'guild_store', inc_tagged: '1' })]);
+      const [html, bag, e, s] = await Promise.all([getText({ cmd: 'guild', subcmd: 'inventory', subcmd2: 'storeitems' }), fetchBag(), exp ? Promise.resolve(exp) : getJson({ cmd: 'export', subcmd: 'guild_store', inc_tagged: '1' }),
+        getJson({ cmd: 'guild', subcmd: 'fetchinv' })]); // the last one only for the store's space
       if (my !== seq || !box) return;
+      if (Array.isArray(s)) { used = s.length; paintSpace(); }
       if (!bag || html == null) { drawBody(true); box.querySelector('.gsBody .gsEmpty').textContent = 'Could not load your backpack. Try Reload.'; return; }
       exp = e && e.items ? e : exp;
       if (exp) { guildId = exp.guild_id; myId = exp.current_player_id; }
@@ -537,6 +556,8 @@ export function initGuildStore() {
       if (err) { bad = err; break; }
       done++;
       sel.delete(id);
+      // an item of a member goes straight to the backpack: the store's count stays
+      if (!toStore && used !== null && (!take || (row && row.owner === -1))) { used += take ? -1 : 1; paintSpace(); }
       rows = rows.filter((r) => r.id !== id);
       if (take && store) store = store.filter((s) => s.a !== id);
       if (!take && mine) mine = mine.filter((b) => b.a !== id);
@@ -557,11 +578,12 @@ export function initGuildStore() {
     box = document.createElement('div');
     box.id = 'fsbGs';
     box.innerHTML =
-      '<div class="gsHead"><span>Guild Store</span><span class="gsLinks"><a href="' + esc(withFst(INV_URL)) + '" target="_blank" rel="noopener">Guild Inventory page</a> &middot; <a href="' + esc(withFst(DEPOSIT_URL)) + '" target="_blank" rel="noopener">Deposit page</a></span>' +
+      '<div class="gsHead"><span>Guild Store<span class="gsSpace"></span></span><span class="gsLinks"><a href="' + esc(withFst(INV_URL)) + '" target="_blank" rel="noopener">Guild Inventory page</a> &middot; <a href="' + esc(withFst(DEPOSIT_URL)) + '" target="_blank" rel="noopener">Deposit page</a></span>' +
       '<button type="button" class="gsX" title="Close (Esc)" aria-label="Close">&times;</button></div>' +
       '<div class="gsTabs"><button type="button" class="gsTab" data-tab="take">Take</button><button type="button" class="gsTab" data-tab="put">Deposit</button></div><div class="gsBody"></div>';
     lockPage();
     document.body.appendChild(box);
+    paintSpace();
     if (startTab) tab = startTab;
     box.querySelector('.gsX').addEventListener('click', () => { if (!busy) close(); });
     document.addEventListener('keydown', onKey);
