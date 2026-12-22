@@ -141,6 +141,7 @@ export const part = {
   look: (v) =>
     '<div class="bpSetH">Looks</div>' +
     '<div class="bpZoneT">Colour theme ' + tip('Auto follows the game: the grayscale look when you use the game&#39;s Grayscale theme, the orange look with its other themes. Orange and Grayscale use that look whatever the game uses. Applies at once.') + '</div>' + themeChoiceHtml(v.theme) +
+    sw('fstSendFilters', v.sendFilters, 'Send Items filters and names', 'On the Player to Player Trading page: the backpack&#39;s filters over your items, and the name under every item. A ticked item is never hidden. Reload the page after changing this.') +
     sw('fstNotifStyle', v.notifStyle, 'Restyled notifications', 'The &quot;new logs&quot; and &quot;new Guild Chat messages&quot; notices in the menu get a softer look that matches the rest of the page, instead of the game&#39;s black box with a light border. Applied from the next page load.') +
     sw('fstTipCache', v.tipCache, 'Remember item tooltips for 10 seconds', 'Hovering an item again within 10 seconds shows the tooltip it had a moment ago, without asking the game again. A craft or upgrade shows up after those 10 seconds. Applied from the next page load.') +
     sw('fstBlueprints', v.blueprintList, 'All blueprints', 'On the Inventing page, every blueprint of every folder in one list: search by name or ingredient, filter, sort, see what you have of each ingredient, invent and move blueprints. The game&#39;s folder view is one click away. Applied from the next page load.') +
@@ -216,6 +217,7 @@ const readOthers = (was) => ({
   notifStyle: chk('fstNotifStyle', was.notifStyle),
   guildStore: chk('fstGuildStore', was.guildStore),
   relicList: chk('fstRelicList', was.relicList),
+  sendFilters: chk('fstSendFilters', was.sendFilters),
   loyaltyInfo: chk('fstLoyalty', was.loyaltyInfo),
   ladderInfo: chk('fstLadder', was.ladderInfo),
   bazaarInfo: chk('fstBazaar', was.bazaarInfo),
