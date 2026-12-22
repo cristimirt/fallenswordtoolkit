@@ -1,6 +1,8 @@
 /* global fsAlert -- the game's own alert function (a global of its page) */
 import { lockedCount, lockedSet, pruneLocks, setLocks, warnLocked } from '../core/baglocks.js';
 import { createBagPanel } from '../core/bagpanel.js';
+import { addMenuEntry as addEntry } from '../core/gamemenu.js';
+import { wikiSearchUrl } from '../core/links.js';
 import { craftColor, filterItems, searchWords, useVerb as lockVerb } from '../core/bagrules.js';
 import { CRAFT_COLORS } from '../core/items.js';
 import { SET } from '../core/settings.js';
@@ -405,7 +407,7 @@ function init(bp) {
     ctxInv = it ? it.getAttribute('data-inv') : null;
   }, true);
 
-  // "Lock" / "Unlock" in the game's menu
+  // "Lock" / "Unlock" and "Show on Wiki" in the game's menu
   if (window.MutationObserver) {
     new MutationObserver((muts) => {
       muts.forEach((m) => m.addedNodes.forEach((n) => {
@@ -414,28 +416,13 @@ function init(bp) {
         if (!root || root.querySelector('.bpLockItem')) return;
         const sel = ctxMenuTargets();
         const on = !isLocked(ctxInv);
-        const li = document.createElement('li');
-        li.className = 'context-menu-item bpLockItem';
-        li.innerHTML = '<span>' + (on ? 'Lock' : 'Unlock') + (sel.length > 1 ? ' (' + sel.length + ' items)' : '') + '</span>';
         const before = Array.from(root.children).filter((c) => /^Destroy/.test(c.textContent.trim()))[0];
-        root.insertBefore(li, before || null);
-        // the plugin walks every li of the menu when it closes and reads its data (blurItem: "autoHide" of undefined), so the new
-        // entry gets the same data as its neighbour
-        const mate = before || root.firstElementChild;
-        if (mate) $(li).data({ contextMenu: $(mate).data('contextMenu'), contextMenuRoot: $(mate).data('contextMenuRoot'), contextMenuKey: 'bpLock' });
-        li.addEventListener('mouseenter', () => { Array.from(root.children).forEach((c) => c.classList.remove('context-menu-hover')); li.classList.add('context-menu-hover'); });
-        li.addEventListener('mouseleave', () => li.classList.remove('context-menu-hover'));
-        let done = false;
-        const act = (e) => {
-          if (e.button !== 0) return; // the release of the right button that opened the menu is not a pick
-          e.preventDefault();
-          e.stopPropagation();
-          if (done) return;
-          done = true;
-          try { setLocks(sel, on); } finally { hideMenu(); }
-        };
-        li.addEventListener('mouseup', act);
-        li.addEventListener('click', act);
+        addEntry(root, 'bpLockItem', (on ? 'Lock' : 'Unlock') + (sel.length > 1 ? ' (' + sel.length + ' items)' : ''), before,
+          () => setLocks(sel, on), hideMenu);
+        // under the game's "Show in Guide"
+        const guide = Array.from(root.children).filter((c) => /Guide/.test(c.textContent))[0];
+        const item = (bp.srcData || []).filter((x) => String(x.a) === String(ctxInv))[0];
+        if (guide && item) addEntry(root, 'bpWikiItem', 'Show on Wiki', guide.nextElementSibling, () => window.open(wikiSearchUrl(item.n), '_blank'), hideMenu);
       }));
     }).observe(document.body, { childList: true, subtree: true });
   }
@@ -469,7 +456,7 @@ function init(bp) {
   ['mouseup', 'click'].forEach((type) => {
     document.addEventListener(type, (e) => {
       const li = e.target.closest && e.target.closest('ul.context-menu-list > li.context-menu-item');
-      if (e.button !== 0 || !li || !ctxInv || li.classList.contains('bpLockItem')) return;
+      if (e.button !== 0 || !li || !ctxInv || li.classList.contains('bpLockItem') || li.classList.contains('bpWikiItem')) return;
       const label = li.textContent.trim();
       const rule = menuRule(label);
       if (!rule) return;

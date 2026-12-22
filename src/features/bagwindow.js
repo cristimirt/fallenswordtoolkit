@@ -5,6 +5,7 @@ import { createBagPanel } from '../core/bagpanel.js';
 import { craftColor, filterItems, inFolder, sameKind, searchWords, useVerb } from '../core/bagrules.js';
 import { setInventoryCount, inventoryCount, withFst } from '../core/game.js';
 import { CRAFT_COLORS, RARITIES } from '../core/items.js';
+import { wikiSearchUrl } from '../core/links.js';
 import { openWindow } from '../core/modal.js';
 import { SET, recall, remember } from '../core/settings.js';
 import { toggleHtml, useToggleStyle } from '../core/toggle.js';
@@ -470,6 +471,7 @@ function buildBag(win) {
     entries.push({ label: 'Break Down All', run: () => breakKind(it) });
     entries.push({ label: 'Search Auction House', run: () => { window.location.href = withFst('/index.php?cmd=auctionhouse&search=' + encodeURIComponent(it.n)); } });
     entries.push({ label: 'Show in Guide', run: () => window.open('https://guide.fallensword.com/index.php?cmd=items&subcmd=view&item_id=' + encodeURIComponent(it.b), '_blank') });
+    entries.push({ label: 'Show on Wiki', run: () => window.open(wikiSearchUrl(it.n), '_blank') });
     const others = folders.filter((f) => allFolders || String(f.a) !== String(folderId));
     if (folders.length > 1) {
       entries.push({ label: 'Send to Folder', sub: others.map((f) => ({ label: f.n, run: () => move([inv], f.a) })) });

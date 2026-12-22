@@ -28,6 +28,7 @@ import { initPathfinder } from './features/pathfinder.js';
 import { initPlayerNotes } from './features/playernotes.js';
 import { initRelics } from './features/relics.js';
 import { initSendItems } from './features/senditems.js';
+import { initStoreWiki } from './features/storewiki.js';
 import { initRowGuard } from './features/rowguard.js';
 import { initPortalSearch } from './features/portalsearch.js';
 import { initCombatSets } from './features/combatsets.js';
@@ -69,6 +70,7 @@ export default function start(ctx) {
   initRelics();
   initRowGuard();
   initSendItems();
+  initStoreWiki();
   initPlayerNotes();
   initPortalSearch();
   initGearBuilder();
