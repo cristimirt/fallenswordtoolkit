@@ -424,7 +424,7 @@ export function initMessaging() {
       const q = view.q.trim().toLowerCase();
       const from = view.from ? Date.parse(view.from) : -Infinity;
       const to = view.to ? Date.parse(view.to) + 864e5 : Infinity;
-      return hist.msgs.filter((m) => (!q || m.x.toLowerCase().indexOf(q) >= 0) && m.t >= from && m.t < to && (!view.unread || m.u) && (!view.guild || m.x.indexOf('[Guild Message]') !== 0));
+      return hist.msgs.filter((m) => (!q || m.x.toLowerCase().indexOf(q) >= 0) && m.t >= from && m.t < to && (!view.unread || m.u || m.p.toLowerCase() === view.sel) && (!view.guild || m.x.indexOf('[Guild Message]') !== 0));
     }
     function groupsOf(list) {
       const g = new Map();
@@ -490,6 +490,11 @@ export function initMessaging() {
       cv.innerHTML = gs.length ? gs.map((c) => '<div class="fsbMsgConv' + (c.key === view.sel ? ' sel' : '') + '" data-k="' + attr(c.key) + '" title="' + attr((c.who || 'Unknown recipient') + ': ' + c.msgs.length + ' message' + (c.msgs.length === 1 ? '' : 's')) + '">' + avatar(hist, c.who) + '<div class="mid"><div class="nm"><span>' + esc(c.who || 'Unknown recipient') + '</span>' + (c.unread ? '<span class="fsbMsgBadge">' + c.unread + '</span>' : '') + '</div><span class="sn">' + (c.msgs[0].d === 'o' ? 'You: ' : '') + esc(c.msgs[0].x) + '</span><span class="tm">' + dateOf(c.msgs[0].t) + '</span></div></div>').join('') : '<div class="fsbMsgEmpty">' + (hist.msgs.length ? 'No conversation matches.' : 'No messages yet.') + '</div>';
       cv.scrollTop = keepScroll ? top : 0;
       drawThread(gs.find((c) => c.key === view.sel), list);
+      // the conversation on screen is read, however it got there (the page opening on it, a reply, a click); the unread marks
+      // stay in this drawing (the red edge), and go once it is left
+      readConversation(view.sel);
+      const badge = cv.querySelector('.fsbMsgConv.sel .fsbMsgBadge');
+      if (badge) badge.remove();
       drawSync();
     }
 
@@ -507,11 +512,7 @@ export function initMessaging() {
         compose(false);
         view.sel = conv.getAttribute('data-k');
         limit = SHOW_FIRST;
-        // the unread marks stay in this drawing (the red edge), and go once it is left
         draw(true);
-        readConversation(view.sel);
-        const b = conv.parentNode && conv.parentNode.querySelector('.fsbMsgConv.sel .fsbMsgBadge');
-        if (b) b.remove();
         return;
       }
       if (e.target.closest('[data-more]')) { limit += SHOW_FIRST; draw(true); return; }
