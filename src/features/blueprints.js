@@ -13,6 +13,8 @@ import { $, esc } from '../core/util.js';
 // their own page, because the game does not count items that are worn or guild tagged.
 const CACHE_KEY = 'blueprints';
 const VIEW_KEY = 'blueprintView';
+const FAV_KEY = 'blueprintFavs';
+const FAV = 'fav'; // the folder of the starred blueprints (the game's folders have numbers)
 const BANNER = 'https://cdn2.fallensword.com/ui/banners/inventing.png';
 const CDN_ITEMS = 'https://cdn2.fallensword.com/items/';
 const CDN_FOLDER = 'https://cdn2.fallensword.com/ui/misc/'; // folder.png, and folder_on.png for the selected one
@@ -94,6 +96,8 @@ export function initBlueprints() {
     '#fsbInv li:hover{background:var(--fst-cf0dcaa, #f0dcaa);}' +
     '#fsbInv .invPic{display:block;width:32px;height:32px;object-fit:contain;}' +
     '#fsbInv .invName a{font-weight:bold;text-decoration:none;}#fsbInv .invName a:hover{text-decoration:underline;}' +
+    '#fsbInv .invStar{margin:0 0 0 5px;padding:0;border:0;background:none;cursor:pointer;font:15px/1 Arial,sans-serif;color:var(--fst-edge-2, #8a6a3a);vertical-align:-1px;}' +
+    '#fsbInv .invStar.on{color:#d58a00;text-shadow:0 0 1px var(--fst-dark, #201703);}#fsbInv .invStar:hover{transform:scale(1.25);}' +
     '#fsbInv .invName small{display:block;opacity:.75;line-height:1.35;}' +
     '#fsbInv .invIngs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 5px;max-width:200px;}' +
     '#fsbInv .invIng{width:34px;text-align:center;}#fsbInv .invIng img{display:block;width:24px;height:24px;object-fit:contain;margin:0 auto;}' +
@@ -121,13 +125,21 @@ export function initBlueprints() {
   pcc.prepend(bar, box);
 
   const view = readJson(VIEW_KEY, { on: 'list', q: '', folder: '', type: '', ready: false, sort: 'name', down: false, per: 20 });
+  view.q = ''; // an earlier version kept it
   if (!PER_PAGE_CHOICES.includes(view.per)) view.per = 20;
   let page = 0;
   let shownIds = []; // the blueprints on this page, and all that match the search and filters
   let matchIds = [];
-  const saveView = () => remember(VIEW_KEY, JSON.stringify(view));
+  // the searched words are not kept: a page loaded again starts with the whole list
+  const saveView = () => remember(VIEW_KEY, JSON.stringify(Object.assign({}, view, { q: '' })));
   const cache = readJson(CACHE_KEY, { items: {}, recipes: {} });
   const saveCache = () => remember(CACHE_KEY, JSON.stringify(cache));
+  // starred blueprints: they stay in their folder in the game, and are listed under "Favorites" too
+  const favs = new Set((() => { try { return JSON.parse(recall(FAV_KEY)) || []; } catch (e) { return []; } })());
+  const toggleFav = (id) => {
+    if (favs.has(id)) favs.delete(id); else favs.add(id);
+    remember(FAV_KEY, JSON.stringify(Array.from(favs)));
+  };
 
   let folders = foldersIn(document);
   let list = null; // [{ id, name, folder, pic }]
@@ -165,7 +177,7 @@ export function initBlueprints() {
   }
 
   function matches(x, words) {
-    if (view.folder && x.entry.folder !== view.folder) return false;
+    if (view.folder === FAV ? !favs.has(x.entry.id) : view.folder && x.entry.folder !== view.folder) return false;
     if (view.type && x.type !== view.type) return false;
     if (view.ready && !x.make) return false;
     if (!words.length) return true;
@@ -200,7 +212,7 @@ export function initBlueprints() {
 
   function drawFilters() {
     const types = Array.from(new Set((list || []).map((e) => row(e).type).filter(Boolean))).sort();
-    if (view.folder && !folders.some((f) => f[0] === view.folder)) view.folder = '';
+    if (view.folder && view.folder !== FAV && !folders.some((f) => f[0] === view.folder)) view.folder = '';
     if (view.type && list && !types.includes(view.type)) types.push(view.type);
     drawFolders();
     q('.invFilters').innerHTML = '<select data-pick="type" title="What it makes">' + option('', 'All types', view.type) + types.map((t) => option(t, t, view.type)).join('') + '</select>' +
@@ -212,8 +224,11 @@ export function initBlueprints() {
   // the folders, as the game shows them: picking one shows only its blueprints
   function drawFolders() {
     const counts = new Map();
-    (list || []).forEach((e) => counts.set(e.folder, (counts.get(e.folder) || 0) + 1));
-    q('.invFolders').innerHTML = [['', 'All']].concat(folders).map(([id, name]) => {
+    (list || []).forEach((e) => {
+      counts.set(e.folder, (counts.get(e.folder) || 0) + 1);
+      if (favs.has(e.id)) counts.set(FAV, (counts.get(FAV) || 0) + 1);
+    });
+    q('.invFolders').innerHTML = [['', 'All'], [FAV, 'Favorites']].concat(folders).map(([id, name]) => {
       const on = view.folder === id;
       return '<button type="button" class="invFolder' + (on ? ' on' : '') + '" data-act="folder" data-id="' + attr(id) + '" aria-pressed="' + on + '">' +
         '<img src="' + CDN_FOLDER + (on ? 'folder_on' : 'folder') + '.png" alt="">' + esc(name) + (list ? '<small>' + (id ? counts.get(id) || 0 : list.length) + '</small>' : '') + '</button>';
@@ -258,7 +273,8 @@ export function initBlueprints() {
     }
     return '<li class="' + (moving ? (selected.has(entry.id) ? 'sel' : 'pick') : '') + '">' +
       (moving ? '<label class="invSw">' + toggleHtml('data-sel="' + attr(entry.id) + '"', selected.has(entry.id)) + '</label>' : '') +
-      pic + '<span class="invName"><a href="' + attr(viewUrl(entry.id)) + '" style="color:' + color + '">' + esc(entry.name) + '</a><small>' + esc(about) + '</small><small>' + esc(folderName(entry.folder)) + (r && r.level > 1 ? ' · needs level ' + r.level : '') + '</small></span>' +
+      pic + '<span class="invName"><a href="' + attr(viewUrl(entry.id)) + '" style="color:' + color + '">' + esc(entry.name) + '</a>' +
+      '<button type="button" class="invStar' + (favs.has(entry.id) ? ' on' : '') + '" data-act="fav" data-id="' + attr(entry.id) + '" aria-pressed="' + favs.has(entry.id) + '" title="' + (favs.has(entry.id) ? 'Remove from Favorites' : 'Add to Favorites') + '">' + (favs.has(entry.id) ? '&#9733;' : '&#9734;') + '</button><small>' + esc(about) + '</small><small>' + esc(folderName(entry.folder)) + (r && r.level > 1 ? ' · needs level ' + r.level : '') + '</small></span>' +
       '<span class="invIngs">' + (r ? r.ing.map((g, i) => ingredient(g, x.haves[i], words)).join('') : '<small>not read yet</small>') + '</span>' +
       '<span class="invAct"><button type="button" class="invBtn' + (x.make ? ' go' : '') + '" data-act="ask" data-id="' + attr(entry.id) + '"' + (x.make && !busy ? '' : ' disabled') + '>Invent</button>' + (x.make > 1 ? '<small>enough for ' + x.make + '</small>' : '') + '</span>' +
       ask + (msg ? '<div class="invMsg ' + (msg.good ? 'good' : 'bad') + '">' + esc(msg.text) + '</div>' : '') + '</li>';
@@ -288,7 +304,7 @@ export function initBlueprints() {
     const here = rows.slice(page * view.per, (page + 1) * view.per);
     matchIds = rows.map((x) => x.entry.id);
     shownIds = here.map((x) => x.entry.id);
-    ul.innerHTML = !list ? '' : here.map((x) => itemRow(x, words)).join('') || '<div class="invNone">' + (list.length ? 'No blueprint matches.' : 'You have not learned any blueprints.') + '</div>';
+    ul.innerHTML = !list ? '' : here.map((x) => itemRow(x, words)).join('') || '<div class="invNone">' + (!list.length ? 'You have not learned any blueprints.' : view.folder === FAV && !list.some((e) => favs.has(e.id)) ? 'No favorites yet: click the star next to the name of a blueprint.' : 'No blueprint matches.') + '</div>';
     drawPager(pages, rows.length);
     drawMove();
   }
@@ -516,6 +532,7 @@ export function initBlueprints() {
     else if (act === 'dir') { view.down = !view.down; page = 0; saveView(); drawFilters(); drawList(); }
     else if (act === 'folder') { view.folder = b.dataset.id; page = 0; saveView(); drawFolders(); drawList(); }
     else if (act === 'prev' || act === 'next') turn(page + (act === 'next' ? 1 : -1), !!b.closest('[data-pager="bottom"]'));
+    else if (act === 'fav') { toggleFav(b.dataset.id); drawFolders(); drawList(); }
     else if (act === 'ask') { asking = b.dataset.id; messages.delete(asking); drawList(); }
     else if (act === 'cancel') { asking = ''; drawList(); }
     else if (act === 'invent') invent(b.dataset.id);
