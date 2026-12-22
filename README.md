@@ -22,7 +22,7 @@ A userscript for [Fallen Sword](https://fallensword.com/) that improves the back
 - **Composing:** when there is not enough gold to start or instantly finish a potion, one button withdraws what is missing from the bank and does it; or switch on Automatic Bank Withdrawal.
 - **Arena Token Shop:** item names, and search and type filters.
 - **Skills Guide:** every skill with its type, who can learn it, the potions that give it (with Guide, Wiki and, for potions that are not bound, Auction House buttons) and a bonus calculator.
-- **Inventing:** every blueprint of every folder in one paged list, with the folders to pick from, search by name or ingredient, filters, sorting, what you have of each ingredient, and inventing and moving from the list.
+- **Inventing:** every blueprint of every folder in one paged list, with the folders to pick from, search by name or ingredient, filters, sorting, what you have of each ingredient, inventing and moving from the list, and a star to keep a blueprint in Favorites as well.
 - **Markets:** a searchable Buff Market, and search boxes and colour filters in the Auction House.
 - **Bestiary:** on a creature’s page, hovering an enhancement says what it does; the creature and each of its drops have Guide and Wiki buttons; each known habitat shows the realm’s level and has Guide, Wiki and Path Finder buttons. On the Collection tab, a medal’s tooltip has the requirement, the reward and the state on separate rows.
 - **Medals:** pointing at a medal on a profile, yours or someone else’s, or on the Medal Collection page also shows what it has rewarded and, below the highest rank, what it rewards at that one.
