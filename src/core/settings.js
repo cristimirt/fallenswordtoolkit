@@ -69,7 +69,7 @@ export const SIZE_CHOICES = [50, 75, 100];
 export const THEMES = ['auto', 'orange', 'gray']; // colour theme: follow the game, or force one
 
  // item icon size, percent
-export const DEFAULT_SETTINGS = { typeStyle: 'new', always: ['tg'], perPage: 20, size: 100, empty: true, modernPager: true, lockUse: true, lockExtract: true, quickBuffPopup: true, quickBuffInfo: true, autoBreak: false, autoBreakDry: false, autoBreakRar: [0, 1], autoBreakMin: null, autoBreakMax: null, breakBtn: true, creatureProgress: true, wikiBtn: true, pfEnabled: true, rowGuard: true, rowView: false, footprints: true, notifStyle: true, guildStore: true, loyaltyInfo: true, ladderInfo: true, bazaarInfo: true, arenaShop: true, composeGold: true, composeAuto: false, tipCache: true, skillGuide: true, portalSearch: true, mapTips: true, gearBuilder: true, combatSets: true, blueprintList: true, messaging: true, playerNotes: true, relicList: true, sendFilters: true, theme: 'auto' };
+export const DEFAULT_SETTINGS = { typeStyle: 'new', always: ['tg'], perPage: 20, size: 100, empty: true, modernPager: true, lockUse: true, lockExtract: true, quickBuffPopup: true, quickBuffInfo: true, autoBreak: false, autoBreakDry: false, autoBreakRar: [0, 1], autoBreakMin: null, autoBreakMax: null, breakBtn: true, creatureProgress: true, wikiBtn: true, pfEnabled: true, rowGuard: true, rowView: false, footprints: true, notifStyle: true, guildStore: true, loyaltyInfo: true, ladderInfo: true, bazaarInfo: true, arenaShop: true, composeGold: true, composeAuto: false, tipCache: true, skillGuide: true, portalSearch: true, mapTips: true, gearBuilder: true, combatSets: true, blueprintList: true, messaging: true, playerNotes: true, relicList: true, sendFilters: true, mobileLayout: false, theme: 'auto' };
 
 export const lvlOrNull = (v) => { const n = parseInt(v, 10); return isNaN(n) || n < 0 ? null : n; };
 
@@ -117,6 +117,7 @@ export function loadSettings() {
     playerNotes: o.playerNotes !== false,
     relicList: o.relicList !== false,
     sendFilters: o.sendFilters !== false,
+    mobileLayout: o.mobileLayout === true,
     theme: THEMES.indexOf(o.theme) !== -1 ? o.theme : 'auto',
     composeAuto: o.composeAuto === true,
     tipCache: o.tipCache !== false,

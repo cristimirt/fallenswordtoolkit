@@ -26,6 +26,7 @@ import { initSkillGuide } from './features/skillguide.js';
 import { initAuctionHouse, initBuffMarket } from './features/markets.js';
 import { initPathfinder } from './features/pathfinder.js';
 import { initPlayerNotes } from './features/playernotes.js';
+import { initMobile } from './features/mobile.js';
 import { initRelics } from './features/relics.js';
 import { initSendItems } from './features/senditems.js';
 import { initStoreWiki } from './features/storewiki.js';
@@ -68,6 +69,7 @@ export default function start(ctx) {
   initSkillGuide();
   initPathfinder();
   initRelics();
+  initMobile();
   initRowGuard();
   initSendItems();
   initStoreWiki();

@@ -141,6 +141,7 @@ export const part = {
   look: (v) =>
     '<div class="bpSetH">Looks</div>' +
     '<div class="bpZoneT">Colour theme ' + tip('Auto follows the game: the grayscale look when you use the game&#39;s Grayscale theme, the orange look with its other themes. Orange and Grayscale use that look whatever the game uses. Applies at once.') + '</div>' + themeChoiceHtml(v.theme) +
+    sw('fstMobile', v.mobileLayout, 'Mobile layout (prototype)', 'On a narrow screen (a phone): the page takes the width of the screen, the menu and sidebar slide in from buttons at the bottom, and the world page is stacked. Other pages are only partly adapted. Reload the page after changing this.') +
     sw('fstSendFilters', v.sendFilters, 'Send Items filters and names', 'On the Player to Player Trading page: the backpack&#39;s filters over your items, and the name under every item. A ticked item is never hidden. Reload the page after changing this.') +
     sw('fstNotifStyle', v.notifStyle, 'Restyled notifications', 'The &quot;new logs&quot; and &quot;new Guild Chat messages&quot; notices in the menu get a softer look that matches the rest of the page, instead of the game&#39;s black box with a light border. Applied from the next page load.') +
     sw('fstTipCache', v.tipCache, 'Remember item tooltips for 10 seconds', 'Hovering an item again within 10 seconds shows the tooltip it had a moment ago, without asking the game again. A craft or upgrade shows up after those 10 seconds. Applied from the next page load.') +
@@ -218,6 +219,7 @@ const readOthers = (was) => ({
   guildStore: chk('fstGuildStore', was.guildStore),
   relicList: chk('fstRelicList', was.relicList),
   sendFilters: chk('fstSendFilters', was.sendFilters),
+  mobileLayout: chk('fstMobile', was.mobileLayout),
   loyaltyInfo: chk('fstLoyalty', was.loyaltyInfo),
   ladderInfo: chk('fstLadder', was.ladderInfo),
   bazaarInfo: chk('fstBazaar', was.bazaarInfo),
