@@ -117,6 +117,14 @@ export async function readCombatSets() {
   return remembered(cs.r.map((s) => ({ id: s.id, name: s.name, items: s.items.map((x) => ({ a: x.a, b: x.b })) })));
 }
 
+// for the export of the settings: every set with all it should hold (what went missing too), or null when they cannot be read
+export async function exportCombatSets() {
+  const [sets, bag] = await Promise.all([readCombatSets(), fetchBagData()]);
+  if (!sets) return null;
+  const names = new Map(((bag && bag.items) || []).map((x) => [x.a, x.n]));
+  return sets.map((s) => ({ id: s.id, name: s.name,
+    items: s.items.concat(s.lost).map((x) => Object.assign({ inv: x.a, item: x.b }, names.has(x.a) ? { name: names.get(x.a) } : {})) }));
+}
 const CSS = (() => {
   const s = '.fsbCsWin ';
   return s + '*{box-sizing:border-box;}' +
