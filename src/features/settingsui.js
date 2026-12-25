@@ -1,10 +1,12 @@
 import { withFst } from '../core/game.js';
 import { info } from '../core/info.js';
+import { exportData, importData } from '../core/backupdata.js';
 import { DEFAULT_SETTINGS, FILTERS, PER_PAGE_CHOICES, SET, SIZE_CHOICES, loadSettings, lvlOrNull, mergeSettings, recall, reloadSettings, remember, saveSettings } from '../core/settings.js';
 import { THEME_CHOICES, applyTheme } from '../core/theme.js';
 import { refreshMapData } from '../core/mapdata.js';
 import { $, esc, openDialog } from '../core/util.js';
 import { abLocks, autoBreakMatches, fetchBag } from './autobreak.js';
+import { exportCombatSets } from './combatsets.js';
 
 // ---------------------------------------------------------------- settings UI
 // The settings are shown in two places: the quick settings of the backpack (only what belongs to the backpack, with a Save button)
@@ -311,7 +313,7 @@ export function initFstTab() {
     general: part.quickBuff(v) + part.look(v) +
       '<div class="bpSetH">All settings</div><div class="bpSwRow"><a href="#" id="fstReset">Restore the default settings</a> ' + tip('Puts every setting of the Fallen Sword Toolkit back to how it was when you installed it. Item locks and the log are kept.') + '</div>' +
       '<div class="bpSwRow"><a href="#" id="fstClearLog">Clear logs</a> ' + tip('Deletes the list of items that the automatic break down has broken down.') + '</div>' +
-      '<div class="bpSwRow"><a href="#" id="fstIo">Export/Import settings</a> ' + tip('Shows your settings as text that you can copy, download, or replace with settings from a file, for example to use on another browser.') + '</div>' +
+      '<div class="bpSwRow"><a href="#" id="fstIo">Export/Import settings</a> ' + tip('Shows your settings, item locks, saved loadouts, combat sets, player notes, favorite blueprints and Loadout Builder choices as text that you can copy, download, or replace with a file, for example to use on another browser. Applying a file does not change the combat sets in the game.') + '</div>' +
       '<div id="fstIoBox" style="display:none"><textarea id="fstIoText" spellcheck="false" aria-label="Settings as JSON"></textarea>' +
       '<div class="fstIoBtns"><button type="button" class="fstBtn go" id="fstIoApply">Apply settings</button><button type="button" class="fstBtn" id="fstIoDown">Download JSON</button><button type="button" class="fstBtn" id="fstIoUp">Upload JSON</button>' +
       '<input type="file" id="fstIoFile" accept=".json,application/json" style="display:none"></div><div id="fstIoMsg"></div></div>',
@@ -425,12 +427,26 @@ export function initFstTab() {
     msg('Defaults restored.');
   });
 
-  // export / import: the settings, the item locks and the choices made in the windows (not the log, caches or window positions)
+  // export / import: the settings, the item locks, the choices made in the windows, the combat sets and what core/backupdata lists (not the
+  // log, caches or window positions)
   const KEEP = ['sidebar', 'pathfinderWaysOnly', 'pathfinderPortals', 'gsMembers', 'gsView', 'gsSize', 'matchAny', 'advOpen', 'sortKey', 'sortDesc', 'sortOrder', 'footprintsOn', 'qbSort'];
   const exportFile = () => {
     const data = {};
     KEEP.forEach((k) => { const x = recall(k); if (x !== null) data[k] = x; });
     return { app: 'fallen-sword-toolkit', version: info.version, exported: new Date().toISOString(), settings: loadSettings(), locked: Array.from(abLocks()), data };
+  };
+  // the same with the combat sets, which are read from the game; without them when that fails
+  const fullExport = async () => {
+    ioMsg('Reading your combat sets...');
+    const combatSets = await exportCombatSets().catch(() => null);
+    const file = Object.assign(exportFile(), exportData(), combatSets ? { combatSets } : {});
+    return { text: JSON.stringify(file, null, 2), failed: !combatSets };
+  };
+  const noSets = 'Your combat sets could not be read: they are not in this export.';
+  const showExport = async (done) => {
+    const out = await fullExport();
+    $('#fstIoText').val(out.text);
+    ioMsg(out.failed ? noSets : done, out.failed);
   };
   const ioMsg = (t, bad) => { $('#fstIoMsg').text(t).css('color', bad ? '#a00000' : '#2c6a12'); };
   // the text must be JSON of this script: returns the object, or '' with the reason shown
@@ -445,19 +461,20 @@ export function initFstTab() {
     e.preventDefault();
     const $b = $('#fstIoBox');
     if ($b.is(':visible')) { $b.hide(); return; }
-    $('#fstIoText').val(JSON.stringify(exportFile(), null, 2));
-    ioMsg('');
+    $('#fstIoText').val('');
     $b.show();
+    showExport('');
   });
-  $(document).on('click', '#fstIoDown', () => {
+  $(document).on('click', '#fstIoDown', async () => {
+    const out = await fullExport();
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(exportFile(), null, 2)], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([out.text], { type: 'application/json' }));
     a.download = 'fallen-sword-toolkit-settings.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    ioMsg('Settings downloaded.');
+    ioMsg(out.failed ? noSets : 'Settings downloaded.', out.failed);
   });
   $(document).on('click', '#fstIoUp', () => { $('#fstIoFile').val('').trigger('click'); });
   $(document).on('change', '#fstIoFile', function () {
@@ -482,10 +499,10 @@ export function initFstTab() {
     applyTheme();
     KEEP.forEach((k) => { if (o.data && typeof o.data[k] === 'string') remember(k, o.data[k]); });
     if (Array.isArray(o.locked)) { const all = abLocks(); o.locked.forEach((id) => all.add(String(id))); remember('locked', JSON.stringify(Array.from(all))); }
+    const came = importData(o);
     render();
     $('#fstIoBox').show();
-    $('#fstIoText').val(JSON.stringify(exportFile(), null, 2));
-    ioMsg('Settings applied. Reload the page to see all of it.');
+    showExport('Settings applied' + (came ? ', with ' + came : '') + '. Reload the page to see all of it.');
   });
 
   // the game builds its tabs after the page is loaded (and other scripts add their own): wait for them
