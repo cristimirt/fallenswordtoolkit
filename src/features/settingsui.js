@@ -1,12 +1,12 @@
 import { withFst } from '../core/game.js';
 import { info } from '../core/info.js';
-import { exportData, importData } from '../core/backupdata.js';
 import { DEFAULT_SETTINGS, FILTERS, PER_PAGE_CHOICES, SET, SIZE_CHOICES, loadSettings, lvlOrNull, mergeSettings, recall, reloadSettings, remember, saveSettings } from '../core/settings.js';
 import { THEME_CHOICES, applyTheme } from '../core/theme.js';
 import { refreshMapData } from '../core/mapdata.js';
 import { $, esc, openDialog } from '../core/util.js';
 import { abLocks, autoBreakMatches, fetchBag } from './autobreak.js';
-import { exportCombatSets } from './combatsets.js';
+import { applySettingsFile, buildSettingsFile, readSettingsFile } from './settingsfile.js';
+import { readFromNotepad, saveToNotepad } from './notesettings.js';
 
 // ---------------------------------------------------------------- settings UI
 // The settings are shown in two places: the quick settings of the backpack (only what belongs to the backpack, with a Save button)
@@ -148,6 +148,7 @@ export const part = {
     sw('fstTipCache', v.tipCache, 'Remember item tooltips for 10 seconds', 'Hovering an item again within 10 seconds shows the tooltip it had a moment ago, without asking the game again. A craft or upgrade shows up after those 10 seconds. Applied from the next page load.') +
     sw('fstBlueprints', v.blueprintList, 'All blueprints', 'On the Inventing page, every blueprint of every folder in one list: search by name or ingredient, filter, sort, see what you have of each ingredient, invent and move blueprints. The game&#39;s folder view is one click away. Applied from the next page load.') +
     sw('fstPlayerNotes', v.playerNotes, 'Private player notes', 'On a profile page you can write a note about that player that only you see. It also shows in the tooltip of the name, for example in the guild members list. The notes stay in this browser, separate for each character. Reload the page after changing this.') +
+    sw('fstNotepadTabs', v.notepadTabs, 'Notepad tabs', 'Splits the game&#39;s Notepad into tabs that you can add, rename and delete, all saved by its Save Changes button (50,000 characters in total). Your toolkit settings can be saved to a tab of it from the General section here. Reload the page after changing this.') +
     sw('fstMessaging', v.messaging, 'Modern Messages view', 'On the Messages page, a Classic / Modern switch. Modern groups the messages by player, received and sent together, with search through all the text, search by player, a date range, unread, sorting and a quick reply. The history is read from the game once (a button on the page) and kept in this browser; new messages are added when you open the page. The Classic view is the game&#39;s own page. Applied from the next page load.') +
     sw('fstGearBuilder', v.gearBuilder, 'Loadout Builder', 'A Loadout Builder link in the Inventory header of your profile. It suggests complete loadouts from all the items in the game, or from your guild&#39;s tagged ones, ranked by the stats or enhancements you choose, with or without preferring complete sets, saves the ones you want to keep (the game&#39;s Combat Sets are not changed), exports and imports them, shows an item&#39;s details, where to get it and its guide and wiki links (the i button next to it), and compares them with each other or with what you have equipped. Its totals can include your base stats and your guild&#39;s structures, relics and achievements, and you can add any buff to it (counted so far: those that raise your base stats, Epic Craft and Epic Forge, those for a single piece, those that depend on your sets or item levels, and those that only act in a fight; each added buff says whether it is counted). Its Customizer tab lets you build or change a loadout yourself, with a search for each slot. Applied from the next page load.') +
     sw('fstCombatSets', v.combatSets, 'Combat Sets window', 'Combat Sets in the Inventory header of your profile opens a window instead of the small drop-down: what you wear (or the items of the set you pick) laid out like your gear, a searchable table of your combat sets with the incomplete ones (fewer than 9 items) marked, counters for saved, incomplete and maximum sets, buttons to save what you wear as a new set or over an existing one, to repair a set that lost items (equips it and the items that came back, then saves them over it), to use or delete one, and a button that finds the maximum by saving temporary sets until the game refuses one (then deletes them). Applied from the next page load.') +
@@ -214,6 +215,7 @@ const readOthers = (was) => ({
   blueprintList: chk('fstBlueprints', was.blueprintList),
   messaging: chk('fstMessaging', was.messaging),
   playerNotes: chk('fstPlayerNotes', was.playerNotes),
+  notepadTabs: chk('fstNotepadTabs', was.notepadTabs),
   theme: themeVal(was.theme),
   footprints: chk('fstFootprints', was.footprints),
   notifStyle: chk('fstNotifStyle', was.notifStyle),
@@ -313,6 +315,8 @@ export function initFstTab() {
     general: part.quickBuff(v) + part.look(v) +
       '<div class="bpSetH">All settings</div><div class="bpSwRow"><a href="#" id="fstReset">Restore the default settings</a> ' + tip('Puts every setting of the Fallen Sword Toolkit back to how it was when you installed it. Item locks and the log are kept.') + '</div>' +
       '<div class="bpSwRow"><a href="#" id="fstClearLog">Clear logs</a> ' + tip('Deletes the list of items that the automatic break down has broken down.') + '</div>' +
+      '<div class="bpSetH">Settings in your Notepad ' + tip('Keeps a copy of your toolkit settings (with item locks, saved loadouts, combat sets, player notes, favorite blueprints and Loadout Builder choices) in the game\'s Notepad, in a tab named FST settings, so that you can load it in another browser. Nothing is copied by itself: save again after you change something. The rest of your Notepad stays as it is.') + '</div>' +
+      '<div class="fstIoBtns"><button type="button" class="fstBtn go" id="fstNpSave">Save settings to Notepad</button><button type="button" class="fstBtn" id="fstNpLoad">Load settings from Notepad</button></div><div id="fstNpMsg"></div>' +
       '<div class="bpSwRow"><a href="#" id="fstIo">Export/Import settings</a> ' + tip('Shows your settings, item locks, saved loadouts, combat sets, player notes, favorite blueprints and Loadout Builder choices as text that you can copy, download, or replace with a file, for example to use on another browser. Applying a file does not change the combat sets in the game.') + '</div>' +
       '<div id="fstIoBox" style="display:none"><textarea id="fstIoText" spellcheck="false" aria-label="Settings as JSON"></textarea>' +
       '<div class="fstIoBtns"><button type="button" class="fstBtn go" id="fstIoApply">Apply settings</button><button type="button" class="fstBtn" id="fstIoDown">Download JSON</button><button type="button" class="fstBtn" id="fstIoUp">Upload JSON</button>' +
@@ -376,7 +380,7 @@ export function initFstTab() {
       '#fstSettings #fstIoText{display:block;box-sizing:border-box;width:100%;height:200px;margin:4px 0 6px;padding:6px;resize:vertical;font:11px/1.35 Consolas,monospace;color:var(--fst-ink, #3b2a14);background:var(--fst-paper, #f6e8c4);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:3px;scrollbar-width:thin;scrollbar-color:var(--fst-edge, #8a6a38) var(--fst-gold, #d9b774);}' +
       '#fstSettings #fstIoText::-webkit-scrollbar{width:9px;height:9px;}#fstSettings #fstIoText::-webkit-scrollbar-track{background:var(--fst-gold, #d9b774);border-radius:4px;box-shadow:inset 0 0 2px color-mix(in srgb, var(--fst-dark, #201703) 60%, transparent);}' +
       '#fstSettings #fstIoText::-webkit-scrollbar-thumb{background:var(--fst-edge, #8a6a38);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;}#fstSettings #fstIoText::-webkit-scrollbar-thumb:hover{background:var(--fst-ink-3, #6b5230);}' +
-      '#fstSettings .fstIoBtns{display:flex;flex-wrap:wrap;gap:6px;}#fstSettings #fstIoMsg{min-height:18px;margin-top:6px;font-weight:bold;}' +
+      '#fstSettings .fstIoBtns{display:flex;flex-wrap:wrap;gap:6px;}#fstSettings #fstIoMsg,#fstSettings #fstNpMsg{min-height:18px;margin-top:6px;font-weight:bold;}' +
       '#fstSettings .fstBtn{cursor:pointer;background:var(--fst-paper-2, #e9d3a0);color:var(--fst-ink, #3b2a14);border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:3px;padding:3px 12px;font:bold 12px Arial,sans-serif;box-shadow:0 0 2px #00000066;}' +
       '#fstSettings .fstBtn:hover{background:var(--fst-paper-1, #f3e2b8);}#fstSettings .fstBtn.go{background:#c9dc9a;}#fstSettings .fstBtn.go:hover{background:#d6e8a8;}' +
       '</style>');
@@ -427,20 +431,11 @@ export function initFstTab() {
     msg('Defaults restored.');
   });
 
-  // export / import: the settings, the item locks, the choices made in the windows, the combat sets and what core/backupdata lists (not the
-  // log, caches or window positions)
-  const KEEP = ['sidebar', 'pathfinderWaysOnly', 'pathfinderPortals', 'gsMembers', 'gsView', 'gsSize', 'matchAny', 'advOpen', 'sortKey', 'sortDesc', 'sortOrder', 'footprintsOn', 'qbSort'];
-  const exportFile = () => {
-    const data = {};
-    KEEP.forEach((k) => { const x = recall(k); if (x !== null) data[k] = x; });
-    return { app: 'fallen-sword-toolkit', version: info.version, exported: new Date().toISOString(), settings: loadSettings(), locked: Array.from(abLocks()), data };
-  };
-  // the same with the combat sets, which are read from the game; without them when that fails
+  // export / import (what is in the file: features/settingsfile.js)
   const fullExport = async () => {
     ioMsg('Reading your combat sets...');
-    const combatSets = await exportCombatSets().catch(() => null);
-    const file = Object.assign(exportFile(), exportData(), combatSets ? { combatSets } : {});
-    return { text: JSON.stringify(file, null, 2), failed: !combatSets };
+    const out = await buildSettingsFile();
+    return { text: JSON.stringify(out.file, null, 2), failed: out.failed };
   };
   const noSets = 'Your combat sets could not be read: they are not in this export.';
   const showExport = async (done) => {
@@ -449,13 +444,11 @@ export function initFstTab() {
     ioMsg(out.failed ? noSets : done, out.failed);
   };
   const ioMsg = (t, bad) => { $('#fstIoMsg').text(t).css('color', bad ? '#a00000' : '#2c6a12'); };
-  // the text must be JSON of this script: returns the object, or '' with the reason shown
+  // returns the object in the text, or null with the reason shown
   function readFile(text) {
-    let o = null;
-    try { o = JSON.parse(String(text)); } catch (err) { ioMsg('That is not valid JSON: ' + err.message, true); return null; }
-    if (!o || typeof o !== 'object' || o.app !== 'fallen-sword-toolkit') { ioMsg('This JSON is not from the Fallen Sword Toolkit.', true); return null; }
-    if (!o.settings || typeof o.settings !== 'object' || Array.isArray(o.settings)) { ioMsg('This Fallen Sword Toolkit file has no settings in it.', true); return null; }
-    return o;
+    const read = readSettingsFile(text);
+    if (read.error) ioMsg(read.error, true);
+    return read.file || null;
   }
   $(document).on('click', '#fstIo', (e) => {
     e.preventDefault();
@@ -491,15 +484,33 @@ export function initFstTab() {
     r.onerror = () => ioMsg('The file could not be read.', true);
     r.readAsText(f);
   });
+  // the same file kept in the Notepad (features/notesettings.js)
+  const npMsg = (text, bad) => { $('#fstNpMsg').text(text).css('color', bad ? '#a00000' : '#2c6a12'); };
+  const npBusy = (on) => $('#fstNpSave, #fstNpLoad').prop('disabled', on);
+  $(document).on('click', '#fstNpSave', async () => {
+    npBusy(true);
+    npMsg('Saving your settings to the Notepad...');
+    try {
+      const out = await saveToNotepad();
+      npMsg(out.failed ? 'Saved to the Notepad without your combat sets, which could not be read.' : 'Settings saved to your Notepad.', out.failed);
+    } catch (e) { npMsg('Not saved: ' + e.message + '.', true); }
+    npBusy(false);
+  });
+  $(document).on('click', '#fstNpLoad', async () => {
+    if (!window.confirm('Replace the settings in this browser with those saved in your Notepad?')) return;
+    npBusy(true);
+    npMsg('Reading your Notepad...');
+    try {
+      const came = applySettingsFile(await readFromNotepad());
+      render();
+      npMsg('Settings loaded from your Notepad' + (came ? ', with ' + came : '') + '. Reload the page to see all of it.');
+    } catch (e) { npMsg('Not loaded: ' + e.message + '.', true); }
+    npBusy(false);
+  });
   $(document).on('click', '#fstIoApply', () => {
     const o = readFile($('#fstIoText').val());
     if (!o) return;
-    saveSettings(Object.assign({}, DEFAULT_SETTINGS, o.settings));
-    reloadSettings();
-    applyTheme();
-    KEEP.forEach((k) => { if (o.data && typeof o.data[k] === 'string') remember(k, o.data[k]); });
-    if (Array.isArray(o.locked)) { const all = abLocks(); o.locked.forEach((id) => all.add(String(id))); remember('locked', JSON.stringify(Array.from(all))); }
-    const came = importData(o);
+    const came = applySettingsFile(o);
     render();
     $('#fstIoBox').show();
     showExport('Settings applied' + (came ? ', with ' + came : '') + '. Reload the page to see all of it.');
