@@ -4,6 +4,9 @@ import { NAME_MAX, freeName, joinTabs, parseTabs } from '../core/notetabs.js';
 import { SETTINGS_TAB } from './notesettings.js';
 import { withFst } from '../core/game.js';
 import { fshSettingsText } from '../core/fshsettings.js';
+import { FORMATTED, hasMarks, isFormatted, richBody, toPlain, toRich } from '../core/richtext.js';
+import { toggleHtml, useToggleStyle } from '../core/toggle.js';
+import { RICH_CSS, makeRichEditor } from './richeditor.js';
 import { applySettingsFile, buildSettingsFile, readSettingsFile } from './settingsfile.js';
 
 // ---------------------------------------------------------------- tabs in the game's Notepad
@@ -47,8 +50,10 @@ export function initNotepad() {
     '#fsbPadFsh .fsbPadRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-bottom:6px}' +
     '#fsbPadFsh .fsbPadRow span{font-weight:bold}' +
     '#fsbPadFsh button:disabled{opacity:.5;cursor:default}' +
+    '#fsbPad .fsbPadFmt{display:inline-flex;gap:4px;align-items:center;cursor:pointer}' + RICH_CSS +
     '#fsbPad .fsbPadMsg,#fsbPadFsh .fsbPadMsg{min-height:16px;margin-top:4px;font:bold 11px Verdana,Arial,sans-serif}';
   document.head.appendChild(css);
+  useToggleStyle();
 
   const pad = document.createElement('div');
   pad.id = 'fsbPad';
@@ -56,6 +61,10 @@ export function initNotepad() {
     '<textarea aria-label="Notes of this tab" spellcheck="false"></textarea><div class="fsbPadMsg" aria-live="polite"></div>';
   form.parentNode.insertBefore(pad, form);
   const area = pad.querySelector('textarea');
+  const rich = makeRichEditor((marks) => { tabs[at].text = FORMATTED + '\n' + marks; sync(); });
+  area.after(rich.el);
+  // the settings tabs are machine text: they are never formatted
+  const fixedTab = () => tabs[at].name === SETTINGS_TAB || tabs[at].name === FSH_TAB;
   // the settings of the toolkit and of the Helper have nothing to do with the open tab: they are below the game's Save Changes button
   const hasFsh = !!fshSettingsText(localStorage);
   const extra = document.createElement('div');
@@ -97,8 +106,9 @@ export function initNotepad() {
       ? '<input type="text" maxlength="' + NAME_MAX + '" placeholder="Name of the tab">' + button('nameOk', naming === 'new' ? 'Add tab' : 'Rename') + button('nameNo', 'Cancel')
       : button('rename', 'Rename', settings || fsh) + button('delete', ask === 'delete' ? 'Click again to delete' : 'Delete tab', at === 0) +
         (fsh ? '<span>To restore, copy this text into the Helper\'s <a href="' + esc(withFst('index.php?cmd=notepad&blank=1&subcmd=savesettings')) + '">Export or Load Settings</a> page.</span>' : '') +
+        (settings || fsh ? '' : '<label class="fsbPadFmt" title="Bold, italic, underline, colours, lists and clickable links">' + toggleHtml('data-fmt', isFormatted(tabs[at].text)) + 'Formatted</label>') +
         '<span class="fsbPadCount"></span>';
-    const name = bar.querySelector('input');
+    const name = bar.querySelector('input[type=text]');
     if (name) {
       name.value = naming === 'rename' ? tabs[at].name : '';
       name.focus();
@@ -111,8 +121,12 @@ export function initNotepad() {
     pad.querySelector('.fsbPadTabs').innerHTML = tabs.map((t, i) =>
       '<button type="button" role="tab"' + (i ? ' draggable="true" title="Drag to move"' : '') + ' aria-selected="' + (i === at) + '" class="' + (i === at ? 'on' : '') + '" data-tab="' + i + '">' + esc(t.name) + '</button>').join('') +
       '<button type="button" data-act="add" title="New tab">+</button>';
-    area.value = tabs[at].text;
-    area.readOnly = tabs[at].name === SETTINGS_TAB || tabs[at].name === FSH_TAB;
+    const formatted = !fixedTab() && isFormatted(tabs[at].text);
+    area.value = formatted ? '' : tabs[at].text;
+    area.readOnly = fixedTab();
+    area.style.display = formatted ? 'none' : '';
+    rich.el.style.display = formatted ? '' : 'none';
+    if (formatted) rich.set(richBody(tabs[at].text));
     remember('notepadTab', tabs[at].name);
     drawBar();
   }
@@ -162,6 +176,14 @@ export function initNotepad() {
       draw();
       if (!self) area.focus();
       return;
+    } else if (name === 'format') {
+      const text = tabs[at].text;
+      if (!isFormatted(text)) tabs[at].text = toRich(text);
+      // switching off drops the formatting: asked twice when there is any
+      else if (hasMarks(text) && !second) { ask = 'format'; drawBar(); say('Switching it off removes the formatting of this tab. Click the switch again to do it.'); return; }
+      else tabs[at].text = toPlain(text);
+      draw();
+      return;
     } else if (name === 'store') { storeSettings(); return; } else if (name === 'load') {
       if (!second) ask = 'load'; else { drawBar(); loadStored(); return; }
     } else if (name === 'fsh') {
@@ -183,7 +205,7 @@ export function initNotepad() {
   pad.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.tab !== undefined) { at = +b.dataset.tab; ask = ''; naming = ''; say(''); draw(); } else act(b.dataset.act);
+    if (b.dataset.tab !== undefined) { at = +b.dataset.tab; ask = ''; naming = ''; say(''); draw(); } else if (b.dataset.act) act(b.dataset.act); // the editor's own buttons are its business
   });
   // dragging a tab onto another one gives it that place; the first one stays where it is, it is the main one
   let drag = 0;
@@ -211,6 +233,7 @@ export function initNotepad() {
     say('Press Save Changes to keep the new order.');
   });
   strip.addEventListener('dragend', () => { drag = 0; unmark(); });
+  pad.addEventListener('change', (e) => { if (e.target.dataset.fmt !== undefined) act('format'); });
   extra.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) act(b.dataset.act); });
   area.addEventListener('keydown', (e) => e.stopPropagation());
   area.addEventListener('input', () => { tabs[at].text = area.value; sync(); });
