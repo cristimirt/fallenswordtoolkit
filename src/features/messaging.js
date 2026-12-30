@@ -30,6 +30,8 @@ const PAGE_SIZE = 25; // what the game shows on a page
 const SHOW_FIRST = 150; // messages drawn in a conversation, more on request
 const MAX_CATCH_UP = 8; // pages read at most when everything on a page is new
 const DELAY = 350; // ms between two requests
+const LIVE_EVERY = 1000; // ms from one live check to the next, counted from its answer
+const LIVE_AFTER_ERROR = 10000;
 
 const pad = (n) => (n < 10 ? '0' : '') + n;
 const attr = (s) => esc(s).replace(/"/g, '&quot;');
@@ -191,9 +193,10 @@ const CSS =
   '.fsbMsgFilters label.sw{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--fst-c381f00, #381f00);white-space:nowrap;}' +
   '.fsbMsgSync{margin-bottom:6px;font-size:11px;color:var(--fst-c5a3d00, #5a3d00);}' +
   '.fsbMsgSync .row{display:flex;align-items:center;justify-content:space-between;gap:8px;}' +
+  '.fsbMsgSync .row .live{display:inline-flex;gap:4px;align-items:center;cursor:pointer;margin-left:auto;}' +
   '.fsbMsgSync .prog{display:none;margin-top:4px;}.fsbMsgSync.run .prog{display:block;}' +
-  '.fsbMsgSync .trk{height:12px;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:6px;background:var(--fst-gold-2, #b79862);overflow:hidden;}' +
-  '.fsbMsgSync .fill{height:100%;width:0;background:#5f8f2a;transition:width .2s;}' +
+  '.fsbMsgSync .prog .trk{height:12px;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:6px;background:var(--fst-gold-2, #b79862);overflow:hidden;}' +
+  '.fsbMsgSync .prog .fill{height:100%;width:0;background:#5f8f2a;transition:width .2s;}' +
   '.fsbMsgSync .lbl{display:flex;justify-content:space-between;margin-top:2px;}' +
   '.fsbMsgSync.first{padding:8px;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;background:var(--fst-paper, #f6e8c4);font-size:12px;}' +
   '.fsbMsgPane{display:flex;height:440px;border:1px solid color-mix(in srgb, var(--fst-dark, #201703) 58.8%, transparent);border-radius:4px;overflow:hidden;background:var(--fst-paper, #f6e8c4);}' +
@@ -292,8 +295,8 @@ export function initMessaging() {
 
     const hist = loadHistory();
     hist.me = charName() || hist.me;
-    const view = Object.assign({ modern: false, sel: '', q: '', from: '', to: '', unread: false, guild: false, sort: 'recent', player: '' }, (() => { try { return JSON.parse(recall(VIEW_KEY)); } catch (e) { return {}; } })());
-    const saveView = () => remember(VIEW_KEY, JSON.stringify({ modern: view.modern, sort: view.sort, guild: view.guild }));
+    const view = Object.assign({ modern: false, sel: '', q: '', from: '', to: '', unread: false, guild: false, sort: 'recent', player: '', live: true }, (() => { try { return JSON.parse(recall(VIEW_KEY)); } catch (e) { return {}; } })());
+    const saveView = () => remember(VIEW_KEY, JSON.stringify({ modern: view.modern, sort: view.sort, guild: view.guild, live: view.live }));
     let limit = SHOW_FIRST;
     let busy = false, sending = false;
 
@@ -446,7 +449,7 @@ export function initMessaging() {
           '<div class="prog"><div class="trk"><div class="fill"></div></div><div class="lbl"><span class="what"></span><button type="button" class="mb s" data-stop="1">Stop</button></div></div>';
       } else {
         el.className = 'fsbMsgSync';
-        el.innerHTML = '<div class="row"><span>History: ' + t.i + ' received, ' + t.o + ' sent' + (hist.full ? '' : ' (not all pages are read)') + ' · updated ' + dateOf(hist.at) + ' ' + timeOf(hist.at) + '</span><button type="button" class="mb s" data-sync="1" title="Read every page of both lists again and add what is missing">' + (hist.full ? 'Read all again' : 'Read all messages') + '</button></div>' +
+        el.innerHTML = '<div class="row"><span>History: ' + t.i + ' received, ' + t.o + ' sent' + (hist.full ? '' : ' (not all pages are read)') + ' · updated ' + dateOf(hist.at) + ' ' + timeOf(hist.at) + '</span><label class="live" title="Looks for new messages every second while this view is open and the tab is in front. The game marks what it finds as read.">' + toggleHtml('data-live="1"', view.live) + 'Live</label><button type="button" class="mb s" data-sync="1" title="Read every page of both lists again and add what is missing">' + (hist.full ? 'Read all again' : 'Read all messages') + '</button></div>' +
           '<div class="prog"><div class="trk"><div class="fill"></div></div><div class="lbl"><span class="what"></span><button type="button" class="mb s" data-stop="1">Stop</button></div></div>';
       }
     }
@@ -489,7 +492,12 @@ export function initMessaging() {
       const cv = $$('fsbMsgConvs'), top = cv.scrollTop;
       cv.innerHTML = gs.length ? gs.map((c) => '<div class="fsbMsgConv' + (c.key === view.sel ? ' sel' : '') + '" data-k="' + attr(c.key) + '" title="' + attr((c.who || 'Unknown recipient') + ': ' + c.msgs.length + ' message' + (c.msgs.length === 1 ? '' : 's')) + '">' + avatar(hist, c.who) + '<div class="mid"><div class="nm"><span>' + esc(c.who || 'Unknown recipient') + '</span>' + (c.unread ? '<span class="fsbMsgBadge">' + c.unread + '</span>' : '') + '</div><span class="sn">' + (c.msgs[0].d === 'o' ? 'You: ' : '') + esc(c.msgs[0].x) + '</span><span class="tm">' + dateOf(c.msgs[0].t) + '</span></div></div>').join('') : '<div class="fsbMsgEmpty">' + (hist.msgs.length ? 'No conversation matches.' : 'No messages yet.') + '</div>';
       cv.scrollTop = keepScroll ? top : 0;
+      // a message that comes in while earlier ones are being read does not pull the view down
+      const th = $$('fsbMsgThread');
+      const was = th.scrollHeight - th.scrollTop - th.clientHeight > 40 && th.dataset.of === view.sel ? th.scrollTop : null;
       drawThread(gs.find((c) => c.key === view.sel), list);
+      th.dataset.of = view.sel;
+      if (keepScroll && was !== null) th.scrollTop = was;
       // the conversation on screen is read, however it got there (the page opening on it, a reply, a click); the unread marks
       // stay in this drawing (the red edge), and go once it is left
       readConversation(view.sel);
@@ -703,9 +711,28 @@ export function initMessaging() {
       if (view.modern) draw(true);
     }
 
+    // ---- live: while the modern view is in front, the first page of the list of everything is looked at again and again, and the
+    // sent list too when something was sent from somewhere else (for who it went to)
+    async function check() {
+      if (!view.live || !view.modern || document.hidden || busy || sending || !hist.at || !await learnMe()) return;
+      const fresh = addRows(hist, readRows(await getPage('', 1), 'auto').rows, true);
+      if (!fresh.length) return;
+      if (fresh.some((m) => m.d === 'o' && !m.r)) addRows(hist, readRows(await getPage(0, 1), 'o').rows, true);
+      hist.at = Date.now();
+      saveHistory(hist);
+      drawBar();
+      draw(true);
+    }
+    async function live() {
+      let wait = LIVE_EVERY;
+      try { await check(); } catch (err) { wait = LIVE_AFTER_ERROR; }
+      setTimeout(live, wait);
+    }
+    box.addEventListener('change', (e) => { if (e.target.matches('[data-live]')) { view.live = e.target.checked; saveView(); } });
+
     drawBar();
     setView(view.modern);
-    catchUp();
+    catchUp().then(live);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 }
